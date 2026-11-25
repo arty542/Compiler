@@ -201,12 +201,17 @@ static void print_grammar(const Grammar *grammar)
     std::puts("No conflicts.");
 }
 
-static void print_step(std::size_t step, const std::vector<Symbol>& stack,
+struct StackEntry {
+    Symbol symbol;
+    std::size_t node;
+};
+
+static void print_step(std::size_t step, const std::vector<StackEntry>& stack,
                        const Token *tokens, std::size_t pos, std::size_t count)
 {
     std::printf("%zu |", step);
     for (std::size_t i = stack.size(); i > 0; --i) {
-        std::printf(" %s", citu_symbol_names[stack[i - 1]]);
+        std::printf(" %s", citu_symbol_names[stack[i - 1].symbol]);
     }
     std::printf(" |");
     for (std::size_t i = pos; i < count; ++i) {
@@ -215,9 +220,12 @@ static void print_step(std::size_t step, const std::vector<Symbol>& stack,
     std::printf(" | ");
 }
 
-static bool parse(const Grammar *grammar, const Token *tokens, std::size_t count, bool trace)
+static bool parse(const Grammar *grammar, const Token *tokens, std::size_t count,
+                  bool trace, std::vector<ParseNode>& tree)
 {
-    std::vector<Symbol> stack{END, P};
+    tree.clear();
+    tree.push_back({P, 0, {}});
+    std::vector<StackEntry> stack{{END, 0}, {P, 0}};
     std::size_t pos = 0;
     bool accepted = false;
     if (trace) {
@@ -227,7 +235,8 @@ static bool parse(const Grammar *grammar, const Token *tokens, std::size_t count
     std::size_t step = 1;
     for (;; ++step) {
         const Token *lookahead = &tokens[pos];
-        const Symbol symbol = stack.back();
+        const Symbol symbol = stack.back().symbol;
+        const std::size_t node = stack.back().node;
         if (trace) {
             print_step(step, stack, tokens, pos, count);
         }
@@ -241,6 +250,7 @@ static bool parse(const Grammar *grammar, const Token *tokens, std::size_t count
         }
 
         if (symbol >= NONTERMINALS && symbol == lookahead->kind) {
+            tree[node].token_index = pos;
             if (trace) {
                 std::printf("Match %s\n", citu_symbol_names[symbol]);
             }
@@ -264,16 +274,24 @@ static bool parse(const Grammar *grammar, const Token *tokens, std::size_t count
             print_rule(choice);
         }
         const Production *rule = &rules[choice];
+        tree[node].token_index = pos;
         stack.pop_back();
+        tree[node].children.reserve(rule->length);
+        for (int i = 0; i < rule->length; ++i) {
+            const std::size_t child = tree.size();
+            tree.push_back({rule->rhs[i], pos, {}});
+            tree[node].children.push_back(child);
+        }
         for (int i = rule->length; i > 0; --i) {
-            stack.push_back(rule->rhs[i - 1]);
+            stack.push_back({rule->rhs[i - 1], tree[node].children[i - 1]});
         }
     }
 
     return accepted;
 }
 
-int citu_parse(const Token *tokens, std::size_t count, bool trace)
+int citu_parse(const Token *tokens, std::size_t count, bool trace,
+               std::vector<ParseNode>* tree)
 {
     Grammar grammar{};
     if (!build_table(&grammar)) {
@@ -283,7 +301,9 @@ int citu_parse(const Token *tokens, std::size_t count, bool trace)
         print_grammar(&grammar);
     }
 
-    const bool accepted = parse(&grammar, tokens, count, trace);
+    std::vector<ParseNode> local_tree;
+    const bool accepted = parse(&grammar, tokens, count, trace,
+                                tree ? *tree : local_tree);
     if (std::fflush(stdout) == EOF || std::ferror(stdout)) {
         std::fputs("Cannot write parser output.\n", stderr);
         return EXIT_FAILURE;

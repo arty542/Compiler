@@ -2,6 +2,8 @@
 #define CITU_H
 
 #include <cstddef>
+#include <string>
+#include <vector>
 
 enum Symbol {
     P, L, S, T, O, C, R, E, Q, F, V, J, NONTERMINALS,
@@ -14,11 +16,21 @@ struct Token {
     Symbol kind;
     std::size_t line;
     std::size_t column;
+    std::string text;
+};
+
+struct ParseNode {
+    Symbol symbol;
+    std::size_t token_index;
+    std::vector<std::size_t> children;
 };
 
 extern const char *const citu_symbol_names[SYMBOLS];
 
 /* The lexer supplies a sequence of terminal tokens ending with END. */
-int citu_parse(const Token *tokens, std::size_t count, bool trace);
+int citu_parse(const Token *tokens, std::size_t count, bool trace,
+               std::vector<ParseNode>* tree = nullptr);
+
+int citu_analyze(const Token *tokens, const std::vector<ParseNode>& tree, bool trace);
 
 #endif

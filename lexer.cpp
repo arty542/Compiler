@@ -99,11 +99,11 @@ bool tokenize(std::string_view source, std::vector<Token>& tokens)
             }
         }
 
-        tokens.push_back({kind, line, column});
+        tokens.push_back({kind, line, column, std::string(source.substr(start, pos - start))});
         column += pos - start;
     }
 
-    tokens.push_back({END, line, column});
+    tokens.push_back({END, line, column, "$"});
     return true;
 }
 
@@ -140,5 +140,10 @@ int main(int argc, char** argv)
     if (!lex_file(argv[1], tokens)) {
         return 1;
     }
-    return citu_parse(tokens.data(), tokens.size(), argc == 2);
+    const bool trace = argc == 2;
+    std::vector<ParseNode> tree;
+    if (citu_parse(tokens.data(), tokens.size(), trace, &tree) != 0) {
+        return 1;
+    }
+    return citu_analyze(tokens.data(), tree, trace);
 }
