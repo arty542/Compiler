@@ -1,13 +1,28 @@
-# Citu Phase 3
+# Citu compiler
 
-Build and run the lexer, parser, and semantic analyzer as one C++17 executable.
+Build and run the lexer, parser, semantic analyzer, and code generator as one C++17 executable.
 
 ```powershell
-g++ -std=c++17 lexer.cpp parser.cpp semantic.cpp -o build/citu.exe
+g++ -std=c++17 lexer.cpp parser.cpp semantic.cpp codegen.cpp -o build/citu.exe
 .\build\citu.exe sample.citu
 ```
 
 Add `--check` for a brief result. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
+
+## Code Gen 1 starter
+
+The first increment supports straight-line `int16` declarations, updates, variable references, integer literals, parentheses, and addition. Unsupported constructs report a code generation error.
+
+```powershell
+.\build\citu.exe codegen.citu --codegen
+Get-Content codegen.citu.tac
+gcc codegen.citu.s -o build/generated.exe
+.\build\generated.exe
+```
+
+Generation runs after successful syntax and semantic checks. It writes `<source>.tac` and `<source>.s`. The assembly targets x86-64 GNU assembler syntax, using Intel instruction notation, and was verified with the installed MinGW GCC toolchain.
+
+Each addition produces an explicit temporary such as `%t1`, followed by a copy for the update. Constant expressions retain their arithmetic instructions. The assembly uses 16-bit loads, additions, and stores. Variable and temporary storage starts at zero, and runtime overflow follows the low 16 bits of the result. The generated `main` returns zero.
 
 ## Semantic rules
 
@@ -21,6 +36,6 @@ Add `--check` for a brief result. The default output also includes the parsing t
 
 ## Source files
 
-`lexer.cpp` retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `semantic.cpp` walks that tree with an explicit stack and maintains a symbol table. `citu.h` contains the shared structures.
+`lexer.cpp` retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `semantic.cpp` walks that tree with an explicit stack and maintains a symbol table. `codegen.cpp` lowers the validated tree to TAC instructions and translates those instructions to assembly. `citu.h` contains the shared structures and stage interfaces.
 
 The semantic pass performs one tree traversal and uses an ordered map for visible names. With fixed-length names, its worst-case time is O(n log n) and its memory use is O(n). Full parsing traces retain their O(n^2) output cost. Definite-assignment analysis and runtime overflow checking are future work.

@@ -131,8 +131,9 @@ bool lex_file(const char* path, std::vector<Token>& tokens)
 
 int main(int argc, char** argv)
 {
-    if (argc < 2 || argc > 3 || (argc == 3 && std::string_view(argv[2]) != "--check")) {
-        std::cerr << "Usage: citu <source.citu> [--check]\n";
+    const std::string_view mode = argc == 3 ? argv[2] : "";
+    if (argc < 2 || argc > 3 || (argc == 3 && mode != "--check" && mode != "--codegen")) {
+        std::cerr << "Usage: citu <source.citu> [--check|--codegen]\n";
         return 1;
     }
 
@@ -145,5 +146,11 @@ int main(int argc, char** argv)
     if (citu_parse(tokens.data(), tokens.size(), trace, &tree) != 0) {
         return 1;
     }
-    return citu_analyze(tokens.data(), tree, trace);
+    if (citu_analyze(tokens.data(), tree, trace) != 0) {
+        return 1;
+    }
+    if (mode == "--codegen") {
+        return citu_generate(tokens.data(), tree, argv[1]);
+    }
+    return 0;
 }
