@@ -1,6 +1,6 @@
 #include "codegen.h"
 
-#include "asm_x64.h"
+#include "machine.h"
 #include "tac.h"
 
 #include <fstream>
@@ -38,7 +38,7 @@ int citu_generate(const Program& program, const SymbolTable& symbols, const std:
     std::ostringstream tac_text;
     std::ostringstream assembly;
     citu_print_tac(tac, tac_text);
-    citu_write_assembly(tac, assembly);
+    citu_print_assembly(citu_select_instructions(tac, options), assembly);
 
     const std::string tac_path = source_path + ".tac";
     const std::string assembly_path = source_path + ".s";
