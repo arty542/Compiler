@@ -10,8 +10,8 @@ namespace {
    and assignments with additions only. */
 class TacGenerator {
 public:
-    TacGenerator(const SymbolTable& symbols, TacProgram& tac)
-        : symbols_(symbols), tac_(tac)
+    TacGenerator(const SymbolTable& symbols, const CodegenOptions& options, TacProgram& tac)
+        : symbols_(symbols), options_(options), tac_(tac)
     {
     }
 
@@ -23,6 +23,7 @@ public:
 
 private:
     const SymbolTable& symbols_;
+    const CodegenOptions& options_;
     TacProgram& tac_;
     std::size_t temporary_ = 0;
     bool ok_ = true;
@@ -96,8 +97,9 @@ private:
 
 }  // namespace
 
-bool citu_generate_tac(const Program& program, const SymbolTable& symbols, TacProgram& tac)
+bool citu_generate_tac(const Program& program, const SymbolTable& symbols, const CodegenOptions& options,
+                       TacProgram& tac)
 {
-    TacGenerator generator(symbols, tac);
+    TacGenerator generator(symbols, options, tac);
     return generator.run(program);
 }

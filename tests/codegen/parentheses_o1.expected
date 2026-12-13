@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 87 steps.
+Semantic analysis passed.
+TAC written to parentheses_o1.citu.tac
+Assembly written to parentheses_o1.citu.s
+--- stderr

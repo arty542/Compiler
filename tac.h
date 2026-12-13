@@ -9,6 +9,7 @@
  */
 
 #include "ast.h"
+#include "codegen.h"
 #include "semantic.h"
 
 #include <ostream>
@@ -42,7 +43,8 @@ struct TacProgram {
 
 /* Builds TAC for a checked program. Returns false after reporting a
    construct the code generator does not support yet. */
-bool citu_generate_tac(const Program& program, const SymbolTable& symbols, TacProgram& tac);
+bool citu_generate_tac(const Program& program, const SymbolTable& symbols, const CodegenOptions& options,
+                       TacProgram& tac);
 
 /* Writes TAC in its text form, one instruction per line. */
 void citu_print_tac(const TacProgram& tac, std::ostream& output);

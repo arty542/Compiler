@@ -9,7 +9,7 @@ g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp seman
 
 From Git Bash, `./build.sh` compiles every `.cpp` file in the folder into `build/citu.exe` in one step.
 
-Add `--check` for a brief result, or `--ast` to print the abstract syntax tree (AST). The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
+Options may be given in any order: `--check` for a brief result, `--ast` to print the abstract syntax tree (AST), `--codegen` to write TAC and assembly, and `-O0` or `-O1` to choose the code generation level. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
 
 ## Tests
 
@@ -19,7 +19,7 @@ The `tests` folder holds small Citu programs and their expected results. `tests/
 tests/run_tests.sh build/citu.exe
 ```
 
-After an intentional change in output, save the new results with `tests/run_tests.sh build/citu.exe --update` and review them with `git diff tests/` before committing. Example programs are in `examples`.
+A test can add options, such as `-O1`, in a `<name>.flags` file next to it. After an intentional change in output, save the new results with `tests/run_tests.sh build/citu.exe --update` and review them with `git diff tests/` before committing. Example programs are in `examples`.
 
 ## Code Gen 1 starter
 

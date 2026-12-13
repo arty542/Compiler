@@ -28,10 +28,11 @@ bool write_text_file(const std::string& path, const std::string& text)
 
 }  // namespace
 
-int citu_generate(const Program& program, const SymbolTable& symbols, const std::string& source_path)
+int citu_generate(const Program& program, const SymbolTable& symbols, const std::string& source_path,
+                  const CodegenOptions& options)
 {
     TacProgram tac;
-    if (!citu_generate_tac(program, symbols, tac)) {
+    if (!citu_generate_tac(program, symbols, options, tac)) {
         return 1;
     }
     std::ostringstream tac_text;

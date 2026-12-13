@@ -11,6 +11,7 @@
 #   tests/trace/    runs "citu <file>"            (full parser trace and symbol table)
 #   tests/ast/      runs "citu <file> --ast"      and compares the printed AST
 #
+# A test may add options in <name>.flags (one line, for example "-O1").
 # Expected results live next to each program: <name>.expected, and for codegen
 # tests also <name>.citu.tac.expected and <name>.citu.s.expected.
 # Line endings are ignored, so the same files work on Windows and Linux.
@@ -85,7 +86,7 @@ check_file() {
 
 run_one() {
     local mode="$1" source="$2"
-    local name work flags=() status ok=0
+    local name work flags=() extra=() status ok=0
     name="$(basename "$source" .citu)"
     work="$out_root/$mode/$name"
     rm -rf "$work"
@@ -97,6 +98,11 @@ run_one() {
         codegen) flags=(--codegen) ;;
         ast) flags=(--ast) ;;
     esac
+    if [ -f "${source%.citu}.flags" ]; then
+        # Extra options for this test, such as -O1, on one line.
+        read -r -a extra < "${source%.citu}.flags"
+        flags+=("${extra[@]}")
+    fi
     (cd "$work" && "$compiler" "$name.citu" "${flags[@]}" > stdout.txt 2> stderr.txt)
     status=$?
     describe_run "$status" "$work/stdout.txt" "$work/stderr.txt" > "$work/result.txt"

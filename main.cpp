@@ -12,22 +12,63 @@
 
 namespace {
 
+enum class Mode { Trace, Check, Ast, Codegen };
+
 struct Options {
     const char* source_path = nullptr;
-    std::string_view mode;
+    Mode mode = Mode::Trace;  // No mode option: print the full parser trace.
+    bool mode_given = false;
+    int optimization_level = 0;
 };
 
-bool parse_arguments(int argc, char** argv, Options& options)
+bool print_usage()
 {
-    options.mode = argc == 3 ? argv[2] : "";
-    const bool known_mode = options.mode.empty() || options.mode == "--check" ||
-                            options.mode == "--codegen" || options.mode == "--ast";
-    if (argc < 2 || argc > 3 || !known_mode) {
-        std::cerr << "Usage: citu <source.citu> [--check|--codegen|--ast]\n";
+    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen] [-O0|-O1]\n";
+    return false;
+}
+
+/* Handles one option such as --check or -O1. Returns false if it is unknown
+   or if a second mode is given. */
+bool apply_option(std::string_view option, Options& options)
+{
+    if (option == "-O0" || option == "-O1") {
+        options.optimization_level = option[2] - '0';
+        return true;
+    }
+    Mode mode;
+    if (option == "--check") {
+        mode = Mode::Check;
+    } else if (option == "--ast") {
+        mode = Mode::Ast;
+    } else if (option == "--codegen") {
+        mode = Mode::Codegen;
+    } else {
         return false;
     }
-    options.source_path = argv[1];
+    if (options.mode_given) {
+        return false;
+    }
+    options.mode = mode;
+    options.mode_given = true;
     return true;
+}
+
+/* Reads the source file name and the options, in any order. */
+bool parse_arguments(int argc, char** argv, Options& options)
+{
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        if (!argument.empty() && argument[0] == '-') {
+            if (!apply_option(argument, options)) {
+                return print_usage();
+            }
+        } else if (options.source_path == nullptr) {
+            options.source_path = argv[i];
+        } else {
+            return print_usage();
+        }
+    }
+    return options.source_path != nullptr || print_usage();
 }
 
 bool read_source_file(const char* path, std::string& source)
@@ -88,12 +129,12 @@ int run_compiler(const Options& options)
         return 1;
     }
 
-    const bool trace = options.mode.empty();
+    const bool trace = options.mode == Mode::Trace;
     std::vector<ParseNode> tree;
     if (citu_parse(tokens.data(), tokens.size(), trace, &tree) != 0) {
         return 1;
     }
-    if (options.mode == "--ast") {
+    if (options.mode == Mode::Ast) {
         return print_ast(tokens, tree);
     }
     Program program;
@@ -101,8 +142,10 @@ int run_compiler(const Options& options)
     if (!analyze_program(tokens, tree, trace, program, symbols)) {
         return 1;
     }
-    if (options.mode == "--codegen") {
-        return citu_generate(program, symbols, options.source_path);
+    if (options.mode == Mode::Codegen) {
+        CodegenOptions codegen;
+        codegen.optimization_level = options.optimization_level;
+        return citu_generate(program, symbols, options.source_path, codegen);
     }
     return 0;
 }
