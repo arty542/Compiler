@@ -64,8 +64,10 @@ public:
 
     MachineProgram run(const TacProgram& tac)
     {
-        for (const TacInstr& instr : tac.code) {
-            select(instr);
+        count_uses(tac);
+        for (std::size_t i = 0; i < tac.code.size(); ++i) {
+            next_ = i + 1 < tac.code.size() ? &tac.code[i + 1] : nullptr;
+            select(tac.code[i]);
         }
         emit(MOp::Xor, reg(Reg::A, 4), reg(Reg::A, 4));
         emit(MOp::Ret);
@@ -77,6 +79,44 @@ private:
     MachineProgram program_;
     std::set<std::string> allocated_;
     std::map<std::string, std::string> real_constants_;  // Spelling -> data label.
+    std::map<std::string, int> uses_;  // How often each temporary is read.
+    const TacInstr* next_ = nullptr;   // The TAC instruction after the current one.
+    std::string in_a_;                 // -O1: the operand whose value A (rax or xmm0) holds.
+
+    void count_uses(const TacProgram& tac)
+    {
+        for (const TacInstr& instr : tac.code) {
+            ++uses_[instr.left.name];
+            ++uses_[instr.right.name];
+        }
+    }
+
+    bool in_a(const Operand& operand) const
+    {
+        return optimizing() && operand.kind != OperandKind::Constant && operand.name == in_a_;
+    }
+
+    /* -O1: a temporary read only once, by the next instruction, as the value
+       that instruction loads into A, never needs to be stored. */
+    bool keep_in_register(const Operand& dest) const
+    {
+        if (!optimizing() || dest.kind != OperandKind::Temporary || uses_.at(dest.name) != 1 || next_ == nullptr) {
+            return false;
+        }
+        if (next_->left.name == dest.name) {
+            return true;
+        }
+        return next_->op == TacOp::Add && next_->right.name == dest.name;  // add() swaps it to the left.
+    }
+
+    /* Stores the result in A to `dest`, unless it can stay in the register. */
+    void finish(const Operand& dest)
+    {
+        if (!keep_in_register(dest)) {
+            store(dest, Reg::A);
+        }
+        in_a_ = dest.name;
+    }
 
     void emit(MOp op, const MOperand& dst = {}, const MOperand& src = {})
     {
@@ -132,6 +172,12 @@ private:
     /* Loads into A or D for integers; for reals A means xmm0 and D means xmm1. */
     void load(Reg r, const Operand& operand)
     {
+        if (r == Reg::A) {
+            if (in_a(operand)) {
+                return;
+            }
+            in_a_ = operand.name;
+        }
         if (operand.type == REAL) {
             emit(MOp::Movsd, reg(r == Reg::A ? Reg::Xmm0 : Reg::Xmm1, 8), source(operand));
         } else {
@@ -158,7 +204,8 @@ private:
        fills with zeros. A 32-bit mov also clears the upper half of rax. */
     void widen(const Operand& src, int size)
     {
-        const MOperand from = storage(src);
+        // A temporary kept in A is widened from the register itself (movsx eax, ax).
+        const MOperand from = in_a(src) ? reg(Reg::A, size_of(src.type)) : storage(src);
         if (from.size == 4 && !is_signed(src.type)) {
             emit(MOp::Mov, reg(Reg::A, 4), from);
         } else {
@@ -171,14 +218,16 @@ private:
     /* dest = (wider type) src. A real is made from the 64-bit integer in rax. */
     void convert(const Operand& dest, const Operand& src)
     {
+        if (!keep_in_register(dest)) {
+            storage(dest);
+        }
         if (dest.type != REAL) {
             widen(src, size_of(dest.type));
-            store(dest, Reg::A);
-            return;
+        } else {
+            widen(src, 8);
+            emit(MOp::Cvtsi2sd, reg(Reg::Xmm0, 8), reg(Reg::A, 8));
         }
-        widen(src, 8);
-        emit(MOp::Cvtsi2sd, reg(Reg::Xmm0, 8), reg(Reg::A, 8));
-        store(dest, Reg::A);
+        finish(dest);
     }
 
     static MOperand label(const std::string& name)
@@ -242,29 +291,42 @@ private:
     {
         if (use_immediate(src)) {
             emit(MOp::Mov, storage(dest), source(src));  // mov WORD PTR [x], 5
+            if (in_a_ == dest.name) {
+                in_a_.clear();  // A no longer holds dest's current value.
+            }
             return;
         }
         load(Reg::A, src);
         store(dest, Reg::A);
+        in_a_ = dest.name;
+    }
+
+    /* Addition is commutative, so the operands may swap: the one already in A
+       goes left, and at -O1 a constant goes right to become an immediate. */
+    bool swap_operands(const TacInstr& instr) const
+    {
+        if (in_a(instr.right) && !in_a(instr.left)) {
+            return true;
+        }
+        return !in_a(instr.left) && use_immediate(instr.left) && !use_immediate(instr.right);
     }
 
     void add(const TacInstr& instr)
     {
-        storage(instr.dest);
-        if (instr.dest.type == REAL) {
-            load(Reg::A, instr.left);
-            load(Reg::D, instr.right);
-            emit(MOp::Addsd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
-            store(instr.dest, Reg::A);
-            return;
+        if (!keep_in_register(instr.dest)) {
+            storage(instr.dest);
         }
-        // Addition is commutative, so a constant on the left can move to the right.
-        const bool swap = use_immediate(instr.left) && !use_immediate(instr.right);
+        const bool swap = swap_operands(instr);
         const Operand& left = swap ? instr.right : instr.left;
         const Operand& right = swap ? instr.left : instr.right;
         load(Reg::A, left);
-        emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), integer_operand(Reg::D, right));
-        store(instr.dest, Reg::A);
+        if (instr.dest.type == REAL) {
+            load(Reg::D, right);
+            emit(MOp::Addsd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
+        } else {
+            emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), integer_operand(Reg::D, right));
+        }
+        finish(instr.dest);
     }
 
     void select(const TacInstr& instr)
@@ -277,13 +339,13 @@ private:
                 copy(instr.dest, instr.left);
                 break;
             case TacOp::Convert:
-                storage(instr.dest);
                 convert(instr.dest, instr.left);
                 break;
             case TacOp::Add:
                 add(instr);
                 break;
-            case TacOp::Label:
+            case TacOp::Label:  // Code can arrive here from elsewhere: forget what A holds.
+                in_a_.clear();
                 emit(MOp::Label, label(instr.label));
                 break;
             case TacOp::Goto:

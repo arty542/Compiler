@@ -15,9 +15,6 @@ citu_var_s_3:
 .balign 8
 citu_r1:
     .double 3.75
-.balign 2
-citu_t1:
-    .word 0
 .text
 .globl main
 main:
@@ -26,8 +23,6 @@ main:
     mov DWORD PTR [rip + citu_var_big_2], 4000000297
     mov ax, WORD PTR [rip + citu_var_s_3]
     add ax, 123
-    mov WORD PTR [rip + citu_t1], ax
-    mov ax, WORD PTR [rip + citu_t1]
     add ax, 7
     mov WORD PTR [rip + citu_var_s_3], ax
     xor eax, eax

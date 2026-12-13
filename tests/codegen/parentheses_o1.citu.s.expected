@@ -15,9 +15,6 @@ citu_var_c_3:
 .balign 2
 citu_t1:
     .word 0
-.balign 2
-citu_t2:
-    .word 0
 .text
 .globl main
 main:
@@ -27,12 +24,9 @@ main:
     mov WORD PTR [rip + citu_t1], ax
     mov ax, WORD PTR [rip + citu_var_a_1]
     add ax, 7
-    mov WORD PTR [rip + citu_t2], ax
-    mov ax, WORD PTR [rip + citu_t1]
-    mov dx, WORD PTR [rip + citu_t2]
+    mov dx, WORD PTR [rip + citu_t1]
     add ax, dx
     mov WORD PTR [rip + citu_var_b_2], ax
-    mov ax, WORD PTR [rip + citu_var_b_2]
     mov WORD PTR [rip + citu_var_c_3], ax
     xor eax, eax
     ret

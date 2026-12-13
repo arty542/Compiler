@@ -50,7 +50,7 @@ main:
     add ax, dx
     mov WORD PTR [rip + citu_var_s_1], ax
     mov WORD PTR [rip + citu_var_u_2], 40000
-    movsx eax, WORD PTR [rip + citu_var_s_1]
+    movsx eax, ax
     mov DWORD PTR [rip + citu_t2], eax
     movzx eax, WORD PTR [rip + citu_var_u_2]
     mov DWORD PTR [rip + citu_t3], eax

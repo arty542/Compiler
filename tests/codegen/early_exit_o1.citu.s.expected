@@ -12,7 +12,6 @@ main:
     mov ax, WORD PTR [rip + citu_var_i_1]
     cmp ax, 5
     jge .L2
-    mov ax, WORD PTR [rip + citu_var_i_1]
     cmp ax, 3
     jne .L3
     jmp .L2
