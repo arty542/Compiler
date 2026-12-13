@@ -80,7 +80,8 @@ static std::uint32_t sequence_first(const Grammar *grammar, const Symbol *rhs, i
     return result | epsilon;
 }
 
-static void compute_sets(Grammar *grammar)
+/* FIRST(X) is the set of terminals that can begin something X produces. */
+static void compute_first(Grammar *grammar)
 {
     for (int symbol = NONTERMINALS; symbol < SYMBOLS; ++symbol) {
         grammar->first[symbol] = terminal_bit(symbol);
@@ -96,28 +97,43 @@ static void compute_sets(Grammar *grammar)
             grammar->first[rule->lhs] |= added;
         }
     } while (changed);
+}
 
+/* Adds to FOLLOW sets what can come after the nonterminal at rhs[j]. */
+static bool add_follow(Grammar *grammar, const Production *rule, int j)
+{
+    const Symbol symbol = rule->rhs[j];
+    const std::uint32_t suffix = sequence_first(grammar, rule->rhs + j + 1, rule->length - j - 1);
+    std::uint32_t added = suffix & ~epsilon;
+    if (suffix & epsilon) {
+        added |= grammar->follow[rule->lhs];
+    }
+    const bool changed = (added & ~grammar->follow[symbol]) != 0;
+    grammar->follow[symbol] |= added;
+    return changed;
+}
+
+/* FOLLOW(X) is the set of terminals that can appear right after X. */
+static void compute_follow(Grammar *grammar)
+{
     grammar->follow[P] = terminal_bit(END);
+    bool changed;
     do {
         changed = false;
         for (int i = 1; i < RULES; ++i) {
-            const Production *rule = &rules[i];
-            for (int j = 0; j < rule->length; ++j) {
-                const Symbol symbol = rule->rhs[j];
-                if (symbol >= NONTERMINALS) {
-                    continue;
+            for (int j = 0; j < rules[i].length; ++j) {
+                if (rules[i].rhs[j] < NONTERMINALS) {
+                    changed |= add_follow(grammar, &rules[i], j);
                 }
-                const std::uint32_t suffix = sequence_first(
-                    grammar, rule->rhs + j + 1, rule->length - j - 1);
-                std::uint32_t added = suffix & ~epsilon;
-                if (suffix & epsilon) {
-                    added |= grammar->follow[rule->lhs];
-                }
-                changed |= (added & ~grammar->follow[symbol]) != 0;
-                grammar->follow[symbol] |= added;
             }
         }
     } while (changed);
+}
+
+static void compute_sets(Grammar *grammar)
+{
+    compute_first(grammar);
+    compute_follow(grammar);
 }
 
 static bool build_table(Grammar *grammar)
@@ -220,74 +236,108 @@ static void print_step(std::size_t step, const std::vector<StackEntry>& stack,
     std::printf(" | ");
 }
 
+/* Everything the parser needs while it works through the tokens. */
+struct ParserState {
+    const Grammar *grammar;
+    const Token *tokens;
+    bool trace;
+    std::vector<ParseNode>& tree;
+    std::vector<StackEntry> stack;
+    std::size_t pos;
+};
+
+enum class StepResult { Continue, Accepted, Failed };
+
+/* The terminal on top of the stack equals the next token: consume both. */
+static void match_terminal(ParserState& state, Symbol symbol, std::size_t node)
+{
+    state.tree[node].token_index = state.pos;
+    if (state.trace) {
+        std::printf("Match %s\n", citu_symbol_names[symbol]);
+    }
+    state.stack.pop_back();
+    ++state.pos;
+}
+
+/* Replaces the nonterminal on top of the stack with the right-hand side of
+   rule `choice`, and adds one parse-tree child per right-hand symbol. */
+static void expand_rule(ParserState& state, int choice, std::size_t node)
+{
+    if (state.trace) {
+        print_rule(choice);
+    }
+    const Production *rule = &rules[choice];
+    std::vector<ParseNode>& tree = state.tree;
+    tree[node].token_index = state.pos;
+    state.stack.pop_back();
+    tree[node].children.reserve(rule->length);
+    for (int i = 0; i < rule->length; ++i) {
+        const std::size_t child = tree.size();
+        tree.push_back({rule->rhs[i], state.pos, {}});
+        tree[node].children.push_back(child);
+    }
+    for (int i = rule->length; i > 0; --i) {
+        state.stack.push_back({rule->rhs[i - 1], tree[node].children[i - 1]});
+    }
+}
+
+static void report_syntax_error(const Token *lookahead, Symbol expected, bool trace)
+{
+    if (trace) {
+        std::puts("ERROR");
+    }
+    std::fprintf(stderr, "Syntax error at %zu:%zu: found %s while expecting %s.\n",
+                 lookahead->line, lookahead->column, citu_symbol_names[lookahead->kind],
+                 citu_symbol_names[expected]);
+}
+
+/* Performs one parser step: accept, match a terminal, expand a rule, or fail. */
+static StepResult parse_step(ParserState& state, std::size_t step, std::size_t count)
+{
+    const Token *lookahead = &state.tokens[state.pos];
+    const Symbol symbol = state.stack.back().symbol;
+    const std::size_t node = state.stack.back().node;
+    if (state.trace) {
+        print_step(step, state.stack, state.tokens, state.pos, count);
+    }
+    if (symbol == END && lookahead->kind == END) {
+        if (state.trace) {
+            std::puts("ACCEPT");
+        }
+        std::printf("Accepted in %zu steps.\n", step);
+        return StepResult::Accepted;
+    }
+    if (symbol >= NONTERMINALS && symbol == lookahead->kind) {
+        match_terminal(state, symbol, node);
+        return StepResult::Continue;
+    }
+
+    const int choice = symbol < NONTERMINALS
+        ? state.grammar->table[symbol][lookahead->kind - NONTERMINALS] : 0;
+    if (!choice) {
+        report_syntax_error(lookahead, symbol, state.trace);
+        return StepResult::Failed;
+    }
+    expand_rule(state, choice, node);
+    return StepResult::Continue;
+}
+
 static bool parse(const Grammar *grammar, const Token *tokens, std::size_t count,
                   bool trace, std::vector<ParseNode>& tree)
 {
     tree.clear();
     tree.push_back({P, 0, {}});
-    std::vector<StackEntry> stack{{END, 0}, {P, 0}};
-    std::size_t pos = 0;
-    bool accepted = false;
+    ParserState state{grammar, tokens, trace, tree, {{END, 0}, {P, 0}}, 0};
     if (trace) {
         std::puts("\nStep | Stack (top first) | Remaining input | Action");
     }
 
-    std::size_t step = 1;
-    for (;; ++step) {
-        const Token *lookahead = &tokens[pos];
-        const Symbol symbol = stack.back().symbol;
-        const std::size_t node = stack.back().node;
-        if (trace) {
-            print_step(step, stack, tokens, pos, count);
-        }
-        if (symbol == END && lookahead->kind == END) {
-            if (trace) {
-                std::puts("ACCEPT");
-            }
-            std::printf("Accepted in %zu steps.\n", step);
-            accepted = true;
-            break;
-        }
-
-        if (symbol >= NONTERMINALS && symbol == lookahead->kind) {
-            tree[node].token_index = pos;
-            if (trace) {
-                std::printf("Match %s\n", citu_symbol_names[symbol]);
-            }
-            stack.pop_back();
-            ++pos;
-            continue;
-        }
-
-        const int choice = symbol < NONTERMINALS
-            ? grammar->table[symbol][lookahead->kind - NONTERMINALS] : 0;
-        if (!choice) {
-            if (trace) {
-                std::puts("ERROR");
-            }
-            std::fprintf(stderr, "Syntax error at %zu:%zu: found %s while expecting %s.\n",
-                    lookahead->line, lookahead->column, citu_symbol_names[lookahead->kind], citu_symbol_names[symbol]);
-            break;
-        }
-
-        if (trace) {
-            print_rule(choice);
-        }
-        const Production *rule = &rules[choice];
-        tree[node].token_index = pos;
-        stack.pop_back();
-        tree[node].children.reserve(rule->length);
-        for (int i = 0; i < rule->length; ++i) {
-            const std::size_t child = tree.size();
-            tree.push_back({rule->rhs[i], pos, {}});
-            tree[node].children.push_back(child);
-        }
-        for (int i = rule->length; i > 0; --i) {
-            stack.push_back({rule->rhs[i - 1], tree[node].children[i - 1]});
+    for (std::size_t step = 1;; ++step) {
+        const StepResult result = parse_step(state, step, count);
+        if (result != StepResult::Continue) {
+            return result == StepResult::Accepted;
         }
     }
-
-    return accepted;
 }
 
 int citu_parse(const Token *tokens, std::size_t count, bool trace,
