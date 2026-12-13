@@ -54,6 +54,7 @@ enum class StmtKind { Declare, Assign, If, While, Break };
 struct Stmt {
     StmtKind kind = StmtKind::Break;
     SourcePos pos;        // Declare: the name. Assign: the target. Others: the keyword.
+    SourcePos start;      // The first token of the statement.
 
     Symbol type = SYMBOLS;            // Declare: the declared type, such as INT16.
     std::string name;                 // Declare: the declared name.

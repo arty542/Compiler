@@ -1,5 +1,6 @@
 #include "ast.h"
 #include "citu.h"
+#include "codegen.h"
 #include "semantic.h"
 
 
@@ -60,23 +61,22 @@ int print_ast(const std::vector<Token>& tokens, const std::vector<ParseNode>& tr
 }
 
 /* Builds the AST and runs the semantic analyzer on it. */
-int analyze_program(const std::vector<Token>& tokens, const std::vector<ParseNode>& tree, bool trace)
+bool analyze_program(const std::vector<Token>& tokens, const std::vector<ParseNode>& tree,
+                     bool trace, Program& program, SymbolTable& symbols)
 {
-    Program program;
     if (!citu_build_ast(tokens.data(), tree, program)) {
-        return 1;
+        return false;
     }
-    SymbolTable symbols;
     const std::size_t errors = citu_check_program(program, symbols);
     if (errors != 0) {
         std::cerr << "Semantic analysis failed with " << errors << " error(s).\n";
-        return 1;
+        return false;
     }
     if (trace) {
         citu_print_symbol_table(symbols, std::cout);
     }
     std::cout << "Semantic analysis passed.\n";
-    return std::cout ? 0 : 1;
+    return static_cast<bool>(std::cout);
 }
 
 /* Runs each stage in order and stops at the first stage that fails. */
@@ -96,11 +96,13 @@ int run_compiler(const Options& options)
     if (options.mode == "--ast") {
         return print_ast(tokens, tree);
     }
-    if (analyze_program(tokens, tree, trace) != 0) {
+    Program program;
+    SymbolTable symbols;
+    if (!analyze_program(tokens, tree, trace, program, symbols)) {
         return 1;
     }
     if (options.mode == "--codegen") {
-        return citu_generate(tokens.data(), tree, options.source_path);
+        return citu_generate(program, symbols, options.source_path);
     }
     return 0;
 }

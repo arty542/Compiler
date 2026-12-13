@@ -101,6 +101,13 @@ private:
     /* S has one rule per statement kind; its first child tells them apart. */
     Stmt build_statement(std::size_t statement)
     {
+        Stmt stmt = build_statement_kind(statement);
+        stmt.start = pos_of(statement);
+        return stmt;
+    }
+
+    Stmt build_statement_kind(std::size_t statement)
+    {
         switch (symbol_of(child(statement, 0))) {
             case T: return build_declare(statement);
             case V: return build_assign(statement);

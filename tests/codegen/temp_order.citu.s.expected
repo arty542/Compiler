@@ -28,16 +28,16 @@ citu_t3:
 .text
 .globl main
 main:
-    mov ax, WORD PTR [rip + citu_var_b]
-    mov dx, WORD PTR [rip + citu_var_c]
-    add ax, dx
-    mov WORD PTR [rip + citu_t1], ax
     mov ax, WORD PTR [rip + citu_var_a]
     mov dx, 1
     add ax, dx
+    mov WORD PTR [rip + citu_t1], ax
+    mov ax, WORD PTR [rip + citu_var_b]
+    mov dx, WORD PTR [rip + citu_var_c]
+    add ax, dx
     mov WORD PTR [rip + citu_t2], ax
-    mov ax, WORD PTR [rip + citu_t2]
-    mov dx, WORD PTR [rip + citu_t1]
+    mov ax, WORD PTR [rip + citu_t1]
+    mov dx, WORD PTR [rip + citu_t2]
     add ax, dx
     mov WORD PTR [rip + citu_t3], ax
     mov ax, WORD PTR [rip + citu_t3]

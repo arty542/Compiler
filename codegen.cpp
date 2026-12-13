@@ -1,4 +1,4 @@
-#include "citu.h"
+#include "codegen.h"
 
 #include <fstream>
 #include <iostream>
@@ -16,92 +16,75 @@ struct Instruction {
     std::string right;
 };
 
-bool supported(const Token* tokens, const std::vector<ParseNode>& tree)
-{
-    for (const ParseNode& node : tree) {
-        if (node.symbol != S) {
-            continue;
-        }
-        const Symbol first = tree[node.children[0]].symbol;
-        const bool declaration = first == T;
-        if (declaration && tree[tree[node.children[0]].children[0]].symbol == INT16) {
-            continue;
-        }
-        if (first == V) {
-            continue;
-        }
-        const Token& token = tokens[node.token_index];
-        std::cerr << "Code generation error at " << token.line << ':' << token.column
+/* Turns the checked AST into a list of TAC instructions. This first version
+   handles int16 declarations and assignments with additions only. */
+class TacGenerator {
+public:
+    bool run(const Program& program)
+    {
+        gen_block(program.body);
+        return ok_;
+    }
+
+    const std::vector<Instruction>& instructions() const
+    {
+        return instructions_;
+    }
+
+private:
+    std::vector<Instruction> instructions_;
+    std::size_t temporary_ = 0;
+    bool ok_ = true;
+
+    void unsupported(const Stmt& stmt)
+    {
+        std::cerr << "Code generation error at " << stmt.start.line << ':' << stmt.start.column
                   << ": this first version supports int16 declarations and updates only.\n";
-        return false;
+        ok_ = false;
     }
-    return true;
-}
 
-std::vector<Instruction> make_tac(const Token* tokens, const std::vector<ParseNode>& tree)
-{
-    struct Visit {
-        std::size_t node;
-        bool leaving;
-    };
-    std::vector<Instruction> instructions;
-    std::vector<std::string> operands(tree.size());
-    std::vector<Visit> pending{{0, false}};
-    std::size_t temporary = 0;
-
-    while (!pending.empty()) {
-        const Visit visit = pending.back();
-        pending.pop_back();
-        const ParseNode& node = tree[visit.node];
-        const auto& children = node.children;
-
-        if (!visit.leaving) {
-            pending.push_back({visit.node, true});
-            for (auto child = children.rbegin(); child != children.rend(); ++child) {
-                pending.push_back({*child, false});
+    void gen_block(const std::vector<Stmt>& body)
+    {
+        for (const Stmt& stmt : body) {
+            if (!ok_) {
+                return;
             }
-            continue;
-        }
-
-        switch (node.symbol) {
-            case NUM:
-                // Normalize decimal spelling so assembly never interprets leading zeros as octal.
-                operands[visit.node] = std::to_string(std::stoull(tokens[node.token_index].text));
-                break;
-            case V:
-                operands[visit.node] = tokens[node.token_index].text;
-                break;
-            case F:
-                operands[visit.node] = operands[children[children.size() == 3 ? 1 : 0]];
-                break;
-            case E: {
-                std::string result = operands[children[0]];
-                std::size_t tail = children[1];
-                while (!tree[tail].children.empty()) {
-                    const auto& addition = tree[tail].children;
-                    const std::string target = "%t" + std::to_string(++temporary);
-                    instructions.push_back({Operation::Add, target, result, operands[addition[1]]});
-                    result = target;
-                    tail = addition[2];
-                }
-                operands[visit.node] = result;
-                break;
-            }
-            case S:
-                if (tree[children[0]].symbol == T) {
-                    const auto& name = tokens[tree[children[1]].token_index].text;
-                    instructions.push_back({Operation::Declare, name, {}, {}});
-                } else {
-                    instructions.push_back({
-                        Operation::Copy, operands[children[0]], operands[children[2]], {}});
-                }
-                break;
-            default:
-                break;
+            gen_statement(stmt);
         }
     }
-    return instructions;
-}
+
+    void gen_statement(const Stmt& stmt)
+    {
+        if (stmt.kind == StmtKind::Declare && stmt.type == INT16) {
+            instructions_.push_back({Operation::Declare, stmt.name, {}, {}});
+        } else if (stmt.kind == StmtKind::Assign) {
+            const std::string value = gen_expression(*stmt.value);
+            instructions_.push_back({Operation::Copy, stmt.target->text, value, {}});
+        } else {
+            unsupported(stmt);
+        }
+    }
+
+    /* Returns the operand that holds the expression's value: a number, a
+       variable name or a new temporary such as %t1. */
+    std::string gen_expression(const Expr& expr)
+    {
+        switch (expr.kind) {
+            case ExprKind::Number:
+                // Normalize decimal spelling so assembly never reads leading zeros as octal.
+                return std::to_string(std::stoull(expr.text));
+            case ExprKind::Var:
+                return expr.text;
+            case ExprKind::Add:
+                break;
+        }
+        const std::string left = gen_expression(*expr.left);
+        const std::string right = gen_expression(*expr.right);
+        const std::string target = "%t" + std::to_string(++temporary_);
+        instructions_.push_back({Operation::Add, target, left, right});
+        return target;
+    }
+};
 
 std::string storage_name(const std::string& operand)
 {
@@ -166,37 +149,40 @@ void write_assembly(std::ostream& output, const std::vector<Instruction>& instru
     output << "    xor eax, eax\n    ret\n";
 }
 
+bool write_text_file(const std::string& path, const std::string& text)
+{
+    std::ofstream file(path, std::ios::binary);
+    if (!file) {
+        std::cerr << "Cannot open generated output files.\n";
+        return false;
+    }
+    file << text;
+    file.close();
+    if (!file) {
+        std::cerr << "Cannot write generated output files.\n";
+        return false;
+    }
+    return true;
+}
+
 }  // namespace
 
-int citu_generate(const Token* tokens, const std::vector<ParseNode>& tree,
-                  const std::string& source_path)
+int citu_generate(const Program& program, const SymbolTable&, const std::string& source_path)
 {
-    if (!supported(tokens, tree)) {
+    TacGenerator generator;
+    if (!generator.run(program)) {
         return 1;
     }
-    const auto instructions = make_tac(tokens, tree);
     std::ostringstream tac;
     std::ostringstream assembly;
-    write_tac(tac, instructions);
-    write_assembly(assembly, instructions);
+    write_tac(tac, generator.instructions());
+    write_assembly(assembly, generator.instructions());
 
     const std::string tac_path = source_path + ".tac";
     const std::string assembly_path = source_path + ".s";
-    std::ofstream tac_file(tac_path, std::ios::binary);
-    std::ofstream assembly_file(assembly_path, std::ios::binary);
-    if (!tac_file || !assembly_file) {
-        std::cerr << "Cannot open generated output files.\n";
+    if (!write_text_file(tac_path, tac.str()) || !write_text_file(assembly_path, assembly.str())) {
         return 1;
     }
-    tac_file << tac.str();
-    assembly_file << assembly.str();
-    tac_file.close();
-    assembly_file.close();
-    if (!tac_file || !assembly_file) {
-        std::cerr << "Cannot write generated output files.\n";
-        return 1;
-    }
-
     std::cout << "TAC written to " << tac_path << '\n'
               << "Assembly written to " << assembly_path << '\n';
     return std::cout ? 0 : 1;
