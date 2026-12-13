@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 168 steps.
+Semantic analysis passed.
+TAC written to integer_types_o1.citu.tac
+Assembly written to integer_types_o1.citu.s
+--- stderr

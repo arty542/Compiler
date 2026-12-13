@@ -1,0 +1,29 @@
+var s_1 : int16
+var u_2 : uint16
+var r_3 : real
+var n_4 : int32
+s_1 = 30000
+s_1 = s_1 + s_1
+u_2 = 40000
+%t2 = (int32) s_1
+%t3 = (int32) u_2
+if %t2 >= %t3 goto L1
+n_4 = 1
+L1:
+%t4 = (int32) u_2
+%t5 = (int32) s_1
+if %t4 >= %t5 goto L2
+n_4 = n_4 + 10
+L2:
+%t7 = 0 + s_1
+if s_1 != %t7 goto L3
+var n_5 : int32
+n_5 = 500
+r_3 = 2.5
+L3:
+if r_3 >= 2.25 goto L4
+n_4 = n_4 + 100
+L4:
+if r_3 != 2.5 goto L5
+n_4 = n_4 + 1000
+L5:

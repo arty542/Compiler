@@ -174,11 +174,27 @@ private:
     {
         const Operand target = variable(stmt.target->declaration);
         const Operand value = gen_expression(*stmt.value);
+        if (options_.optimization_level >= 1 && write_result_directly(value, target)) {
+            return;
+        }
         if (value.type == target.type || value.kind == OperandKind::Constant) {
             emit(TacOp::Copy, target, retype(value, target.type));
         } else {
             emit(TacOp::Convert, target, value);
         }
+    }
+
+    /* -O1: when the value is the temporary computed by the instruction just
+       emitted, that instruction writes into the variable instead, so
+       "%t1 = a + b; x = %t1" becomes "x = a + b". */
+    bool write_result_directly(const Operand& value, const Operand& target)
+    {
+        if (value.kind != OperandKind::Temporary || value.type != target.type || tac_.code.empty() ||
+            tac_.code.back().dest.name != value.name) {
+            return false;
+        }
+        tac_.code.back().dest = target;
+        return true;
     }
 
     /* A constant takes on any type it fits; semantic analysis checked that it fits. */

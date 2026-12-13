@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 208 steps.
+Semantic analysis passed.
+TAC written to real_values_o1.citu.tac
+Assembly written to real_values_o1.citu.s
+--- stderr

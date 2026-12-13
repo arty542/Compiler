@@ -1,0 +1,20 @@
+var c_1 : char
+var s_2 : int16
+var u_3 : uint16
+var i_4 : int32
+var w_5 : uint32
+c_1 = 200
+s_2 = 30000
+s_2 = s_2 + s_2
+u_3 = 65535
+%t2 = (int32) s_2
+%t3 = (int32) u_3
+i_4 = %t2 + %t3
+%t5 = (uint16) c_1
+%t6 = u_3 + %t5
+%t7 = (uint32) %t6
+w_5 = %t7 + 4000000000
+%t9 = (int32) c_1
+i_4 = i_4 + %t9
+%t11 = (int16) c_1
+s_2 = 7 + %t11

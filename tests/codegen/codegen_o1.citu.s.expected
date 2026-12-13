@@ -8,26 +8,16 @@ citu_var_x_1:
 .balign 2
 citu_var_y_2:
     .word 0
-.balign 2
-citu_t1:
-    .word 0
-.balign 2
-citu_t2:
-    .word 0
 .text
 .globl main
 main:
     mov ax, 2
     mov dx, 3
     add ax, dx
-    mov WORD PTR [rip + citu_t1], ax
-    mov ax, WORD PTR [rip + citu_t1]
     mov WORD PTR [rip + citu_var_x_1], ax
     mov ax, WORD PTR [rip + citu_var_x_1]
     mov dx, 1
     add ax, dx
-    mov WORD PTR [rip + citu_t2], ax
-    mov ax, WORD PTR [rip + citu_t2]
     mov WORD PTR [rip + citu_var_y_2], ax
     xor eax, eax
     ret

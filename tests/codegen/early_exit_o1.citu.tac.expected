@@ -1,0 +1,12 @@
+var i_1 : int16
+i_1 = 0
+L1:
+if i_1 >= 5 goto L2
+if i_1 != 3 goto L3
+goto L2
+goto L4
+L3:
+i_1 = i_1 + 1
+L4:
+goto L1
+L2:

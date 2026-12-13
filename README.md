@@ -36,6 +36,12 @@ Generation runs after successful syntax and semantic checks. It writes `<source>
 
 Each variable is named after its declaration, in declaration order, such as `x_1` and `y_2`, so variables with the same name in different blocks get separate storage. Each addition produces an explicit temporary such as `%t1`, followed by a copy for the update. Constant expressions retain their arithmetic instructions. The assembly uses 16-bit loads, additions, and stores. Variable and temporary storage starts at zero, and runtime overflow follows the low 16 bits of the result. The generated `main` returns zero.
 
+## Code Gen 2 (-O1)
+
+`-O1` keeps the meaning of `-O0` and makes small improvements while generating code:
+
+- An assignment writes the result of its last operation straight into the variable: `x_1 = a_2 + b_3` instead of `%t1 = a_2 + b_3` followed by `x_1 = %t1`.
+
 ## Semantic rules
 
 - Declare a variable before using it. A name can be declared once per block.
