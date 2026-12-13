@@ -1,0 +1,11 @@
+var x_1 : int16
+var y_2 : int16
+x_1 = y_2 + 2
+y_2 = 7
+L1:
+if x_1 >= 10 goto L2
+var t_3 : int16
+t_3 = x_1 + 1
+x_1 = t_3
+goto L1
+L2:

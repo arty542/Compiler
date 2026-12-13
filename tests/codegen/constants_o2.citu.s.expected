@@ -18,8 +18,6 @@ citu_r1:
 .text
 .globl main
 main:
-    mov WORD PTR [rip + citu_var_a_1], 4
-    mov WORD PTR [rip + citu_var_b_2], 5
     movsd xmm0, QWORD PTR [rip + citu_r1]
     movsd QWORD PTR [rip + citu_var_r_3], xmm0
     mov WORD PTR [rip + citu_var_b_2], 9

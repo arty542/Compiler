@@ -14,6 +14,7 @@
 
 #include <cstddef>
 #include <map>
+#include <set>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -28,7 +29,13 @@ struct BasicBlock {
    each block's successors. */
 std::vector<BasicBlock> citu_basic_blocks(const TacProgram& tac);
 
-/* Prints each block with its instructions and successors, for --blocks. */
+/* Liveness: for each block, the variables and temporaries whose current
+   value may still be read after the block ends. Every declared variable is
+   live at the end of the program, because its final value is the result. */
+std::vector<std::set<std::string>> citu_live_out(const TacProgram& tac, const std::vector<BasicBlock>& blocks);
+
+/* Prints each block with its instructions, successors and live variables,
+   for --blocks. */
 void citu_print_blocks(const TacProgram& tac, std::ostream& output);
 
 #endif

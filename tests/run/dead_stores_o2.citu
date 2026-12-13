@@ -1,0 +1,13 @@
+main() shro
+ int16 x;
+ int16 y;
+ x medalo 1;
+ x medalo y + 2;
+ y medalo x;
+ y medalo 7;
+ jabtak (x < 10) shro
+  int16 t;
+  t medalo x + 1;
+  x medalo t;
+ khatam
+khatam

@@ -1,6 +1,7 @@
 #include "opt_global.h"
 
 #include "opt_common.h"
+#include "tac_blocks.h"
 
 #include <map>
 #include <set>
@@ -133,5 +134,34 @@ bool citu_simplify_jumps(TacProgram& tac)
     changed |= remove_useless_code(tac);
     changed |= thread_jumps(tac);
     changed |= remove_unused_labels(tac);
+    return changed;
+}
+
+bool citu_remove_dead_stores(TacProgram& tac)
+{
+    const std::vector<BasicBlock> blocks = citu_basic_blocks(tac);
+    const std::vector<std::set<std::string>> live_out = citu_live_out(tac, blocks);
+    std::vector<bool> dead(tac.code.size(), false);
+    bool changed = false;
+    for (std::size_t b = 0; b < blocks.size(); ++b) {
+        std::set<std::string> live = live_out[b];
+        for (std::size_t i = blocks[b].end; i-- > blocks[b].begin;) {  // Walk the block backwards.
+            const TacInstr& instr = tac.code[i];
+            if (writes_value(instr)) {
+                if (live.count(instr.dest.name) == 0) {
+                    dead[i] = true;
+                    changed = true;
+                    continue;
+                }
+                live.erase(instr.dest.name);
+            }
+            for (const Operand* operand : read_operands(instr)) {
+                if (!is_constant(*operand)) {
+                    live.insert(operand->name);
+                }
+            }
+        }
+    }
+    remove_marked(tac, dead);
     return changed;
 }

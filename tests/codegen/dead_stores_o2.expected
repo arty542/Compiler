@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 129 steps.
+Semantic analysis passed.
+TAC written to dead_stores_o2.citu.tac
+Assembly written to dead_stores_o2.citu.s
+--- stderr

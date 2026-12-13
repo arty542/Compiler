@@ -35,7 +35,6 @@ main:
     mov edx, DWORD PTR [rip + citu_t2]
     add eax, edx
     mov DWORD PTR [rip + citu_var_x_3], eax
-    mov DWORD PTR [rip + citu_var_y_4], eax
     mov WORD PTR [rip + citu_var_a_1], 1
     mov ax, WORD PTR [rip + citu_var_b_2]
     add ax, 1

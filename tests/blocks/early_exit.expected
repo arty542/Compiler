@@ -2,25 +2,25 @@ exit: 0
 --- stdout
 Accepted in 91 steps.
 Semantic analysis passed.
-Block B0 -> B1
+Block B0 -> B1  (live at end: i_1)
     var i_1 : int16
     i_1 = 0
-Block B1 -> B2 B7
+Block B1 -> B2 B7  (live at end: i_1)
     L1:
     if i_1 >= 5 goto L2
-Block B2 -> B3 B5
+Block B2 -> B3 B5  (live at end: i_1)
     if i_1 != 3 goto L3
-Block B3 -> B7
+Block B3 -> B7  (live at end: i_1)
     goto L2
-Block B4 -> B6
+Block B4 -> B6  (live at end: i_1)
     goto L4
-Block B5 -> B6
+Block B5 -> B6  (live at end: i_1)
     L3:
     %t1 = i_1 + 1
     i_1 = %t1
-Block B6 -> B1
+Block B6 -> B1  (live at end: i_1)
     L4:
     goto L1
-Block B7 -> (end of program)
+Block B7 -> (end of program)  (live at end: i_1)
     L2:
 --- stderr

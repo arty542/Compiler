@@ -16,8 +16,6 @@ citu_var_c_3:
 .globl main
 main:
     mov ax, WORD PTR [rip + citu_var_c_3]
-    mov WORD PTR [rip + citu_var_a_1], ax
-    mov ax, WORD PTR [rip + citu_var_c_3]
     add ax, 1
     mov WORD PTR [rip + citu_var_b_2], ax
     mov dx, WORD PTR [rip + citu_var_c_3]

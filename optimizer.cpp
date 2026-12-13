@@ -18,6 +18,7 @@ const std::vector<Pass>& passes()
         citu_reuse_expressions,
         citu_remove_unused_temporaries,
         citu_simplify_jumps,  // Optimizer 2
+        citu_remove_dead_stores,
     };
     return list;
 }

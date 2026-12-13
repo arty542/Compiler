@@ -1,0 +1,32 @@
+.intel_syntax noprefix
+.data
+.globl citu_var_x_1
+.balign 2
+citu_var_x_1:
+    .word 0
+.globl citu_var_y_2
+.balign 2
+citu_var_y_2:
+    .word 0
+.globl citu_var_t_3
+.balign 2
+citu_var_t_3:
+    .word 0
+.text
+.globl main
+main:
+    mov ax, WORD PTR [rip + citu_var_y_2]
+    add ax, 2
+    mov WORD PTR [rip + citu_var_x_1], ax
+    mov WORD PTR [rip + citu_var_y_2], 7
+.L1:
+    mov ax, WORD PTR [rip + citu_var_x_1]
+    cmp ax, 10
+    jge .L2
+    add ax, 1
+    mov WORD PTR [rip + citu_var_t_3], ax
+    mov WORD PTR [rip + citu_var_x_1], ax
+    jmp .L1
+.L2:
+    xor eax, eax
+    ret

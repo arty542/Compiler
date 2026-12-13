@@ -13,4 +13,9 @@
    code that can never run, jumps to jumps and labels nothing jumps to. */
 bool citu_simplify_jumps(TacProgram& tac);
 
+/* Deletes copies, additions and conversions whose result is not live: no
+   later instruction can read it before it is written again, and it is not
+   a declared variable's final value. */
+bool citu_remove_dead_stores(TacProgram& tac);
+
 #endif
