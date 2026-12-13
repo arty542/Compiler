@@ -14,4 +14,8 @@
    computes additions and conversions of constants. */
 bool citu_propagate_constants(TacProgram& tac);
 
+/* After "t = x", later reads of t in the same block read x directly, as long
+   as neither t nor x has been written again. */
+bool citu_propagate_copies(TacProgram& tac);
+
 #endif

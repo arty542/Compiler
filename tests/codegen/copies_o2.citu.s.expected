@@ -1,0 +1,31 @@
+.intel_syntax noprefix
+.data
+.globl citu_var_a_1
+.balign 2
+citu_var_a_1:
+    .word 0
+.globl citu_var_b_2
+.balign 2
+citu_var_b_2:
+    .word 0
+.globl citu_var_c_3
+.balign 2
+citu_var_c_3:
+    .word 0
+.text
+.globl main
+main:
+    mov ax, WORD PTR [rip + citu_var_c_3]
+    mov WORD PTR [rip + citu_var_a_1], ax
+    mov ax, WORD PTR [rip + citu_var_c_3]
+    add ax, 1
+    mov WORD PTR [rip + citu_var_b_2], ax
+    mov dx, WORD PTR [rip + citu_var_c_3]
+    add ax, dx
+    mov WORD PTR [rip + citu_var_c_3], ax
+    mov WORD PTR [rip + citu_var_a_1], 9
+    mov dx, WORD PTR [rip + citu_var_b_2]
+    add ax, dx
+    mov WORD PTR [rip + citu_var_b_2], ax
+    xor eax, eax
+    ret

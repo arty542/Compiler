@@ -1,0 +1,8 @@
+var a_1 : int16
+var b_2 : int16
+var c_3 : int16
+a_1 = c_3
+b_2 = c_3 + 1
+c_3 = c_3 + b_2
+a_1 = 9
+b_2 = b_2 + c_3
