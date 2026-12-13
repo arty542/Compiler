@@ -14,6 +14,7 @@ const std::vector<Pass>& passes()
     static const std::vector<Pass> list = {
         citu_propagate_constants,  // Optimizer 1
         citu_propagate_copies,
+        citu_reuse_expressions,
     };
     return list;
 }

@@ -1,0 +1,11 @@
+main() shro
+ int16 a;
+ int16 b;
+ int32 x;
+ int32 y;
+ uint16 u;
+ x medalo a + b + u;
+ y medalo b + a + u;
+ a medalo 1;
+ y medalo y + (a + b);
+khatam

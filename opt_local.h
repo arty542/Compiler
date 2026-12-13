@@ -18,4 +18,9 @@ bool citu_propagate_constants(TacProgram& tac);
    as neither t nor x has been written again. */
 bool citu_propagate_copies(TacProgram& tac);
 
+/* When a block computes the same addition or conversion twice and none of
+   its operands changed in between, the second becomes a copy of the first
+   result (common subexpression elimination). */
+bool citu_reuse_expressions(TacProgram& tac);
+
 #endif

@@ -6,6 +6,7 @@
 #include <iterator>
 #include <map>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -90,6 +91,67 @@ bool copy_propagate_in_block(TacProgram& tac, const BasicBlock& block)
     return changed;
 }
 
+/* A computed value that can be reused: which operation it was and where its
+   result still is. */
+struct Available {
+    std::vector<std::string> operands;  // Names the value depends on.
+    Operand holder;                     // Where the result is.
+};
+
+/* A key that is the same for equal computations; additions are commutative,
+   so "a + b" and "b + a" share a key. */
+std::string expression_key(const TacInstr& instr)
+{
+    const std::string type = citu_symbol_names[instr.dest.type];
+    if (instr.op == TacOp::Convert) {
+        return "convert " + type + " " + instr.left.name;
+    }
+    const bool ordered = instr.left.name < instr.right.name;
+    const std::string& first = ordered ? instr.left.name : instr.right.name;
+    const std::string& second = ordered ? instr.right.name : instr.left.name;
+    return "add " + type + " " + first + " " + second;
+}
+
+/* Forgets every available value that used or held `name`. */
+void forget_values_of(std::map<std::string, Available>& available, const std::string& name)
+{
+    for (auto entry = available.begin(); entry != available.end();) {
+        const Available& value = entry->second;
+        bool uses = value.holder.name == name;
+        for (const std::string& operand : value.operands) {
+            uses |= operand == name;
+        }
+        entry = uses ? available.erase(entry) : std::next(entry);
+    }
+}
+
+bool reuse_in_block(TacProgram& tac, const BasicBlock& block)
+{
+    bool changed = false;
+    std::map<std::string, Available> available;
+    for (std::size_t i = block.begin; i < block.end; ++i) {
+        TacInstr& instr = tac.code[i];
+        if (!writes_value(instr)) {
+            continue;
+        }
+        const bool computes = instr.op == TacOp::Add || instr.op == TacOp::Convert;
+        const std::string key = computes ? expression_key(instr) : "";
+        const auto entry = available.find(key);
+        if (computes && entry != available.end() && entry->second.holder.name != instr.dest.name) {
+            instr.op = TacOp::Copy;
+            instr.left = entry->second.holder;
+            instr.right = {};
+            changed = true;
+        }
+        forget_values_of(available, instr.dest.name);
+        const bool reads_dest = instr.left.name == instr.dest.name || instr.right.name == instr.dest.name;
+        if (computes && instr.op != TacOp::Copy && !reads_dest) {
+            available[key] = {{instr.left.name, instr.right.name}, instr.dest};
+        }
+    }
+    return changed;
+}
+
 }  // namespace
 
 bool citu_propagate_constants(TacProgram& tac)
@@ -106,6 +168,15 @@ bool citu_propagate_copies(TacProgram& tac)
     bool changed = false;
     for (const BasicBlock& block : citu_basic_blocks(tac)) {
         changed |= copy_propagate_in_block(tac, block);
+    }
+    return changed;
+}
+
+bool citu_reuse_expressions(TacProgram& tac)
+{
+    bool changed = false;
+    for (const BasicBlock& block : citu_basic_blocks(tac)) {
+        changed |= reuse_in_block(tac, block);
     }
     return changed;
 }
