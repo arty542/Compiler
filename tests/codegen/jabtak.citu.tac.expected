@@ -1,0 +1,14 @@
+var i_1 : uint16
+var sum_2 : int32
+i_1 = 1
+sum_2 = 0
+L1:
+%t1 = (int32) i_1
+if %t1 >= 5 goto L2
+%t2 = (int32) i_1
+%t3 = sum_2 + %t2
+sum_2 = %t3
+%t4 = i_1 + 1
+i_1 = %t4
+goto L1
+L2:

@@ -1,0 +1,9 @@
+exit: 0
+--- stdout
+Accepted in 157 steps.
+Semantic analysis passed.
+total_1 : int32 = 1035
+i_2 : uint16 = 10
+j_3 : uint16 = 9
+step_4 : int16 = 45
+--- stderr

@@ -1,0 +1,54 @@
+.intel_syntax noprefix
+.data
+.globl citu_var_i_1
+.balign 2
+citu_var_i_1:
+    .word 0
+.globl citu_var_sum_2
+.balign 4
+citu_var_sum_2:
+    .long 0
+.balign 4
+citu_t1:
+    .long 0
+.balign 4
+citu_t2:
+    .long 0
+.balign 4
+citu_t3:
+    .long 0
+.balign 2
+citu_t4:
+    .word 0
+.text
+.globl main
+main:
+    mov ax, 1
+    mov WORD PTR [rip + citu_var_i_1], ax
+    mov eax, 0
+    mov DWORD PTR [rip + citu_var_sum_2], eax
+.L1:
+    movzx eax, WORD PTR [rip + citu_var_i_1]
+    mov DWORD PTR [rip + citu_t1], eax
+    mov eax, DWORD PTR [rip + citu_t1]
+    mov edx, 5
+    cmp eax, edx
+    jge .L2
+    movzx eax, WORD PTR [rip + citu_var_i_1]
+    mov DWORD PTR [rip + citu_t2], eax
+    mov eax, DWORD PTR [rip + citu_var_sum_2]
+    mov edx, DWORD PTR [rip + citu_t2]
+    add eax, edx
+    mov DWORD PTR [rip + citu_t3], eax
+    mov eax, DWORD PTR [rip + citu_t3]
+    mov DWORD PTR [rip + citu_var_sum_2], eax
+    mov ax, WORD PTR [rip + citu_var_i_1]
+    mov dx, 1
+    add ax, dx
+    mov WORD PTR [rip + citu_t4], ax
+    mov ax, WORD PTR [rip + citu_t4]
+    mov WORD PTR [rip + citu_var_i_1], ax
+    jmp .L1
+.L2:
+    xor eax, eax
+    ret

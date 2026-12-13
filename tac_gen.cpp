@@ -125,7 +125,7 @@ private:
                 gen_assign(stmt);
                 break;
             case StmtKind::If: gen_if(stmt); break;
-            case StmtKind::While: unsupported(stmt, "jabtak"); break;
+            case StmtKind::While: gen_while(stmt); break;
             case StmtKind::Break: unsupported(stmt, "nikal"); break;
         }
     }
@@ -149,6 +149,18 @@ private:
         emit_goto(end);
         emit_label(other);
         gen_block(stmt.else_body);
+        emit_label(end);
+    }
+
+    /* jabtak (c) shro A khatam  ->  top: if not c goto end; A; goto top; end: */
+    void gen_while(const Stmt& stmt)
+    {
+        const std::string top = new_label();
+        const std::string end = new_label();
+        emit_label(top);
+        gen_jump_unless(stmt.condition, end);
+        gen_block(stmt.body);
+        emit_goto(top);
         emit_label(end);
     }
 

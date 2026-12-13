@@ -50,7 +50,7 @@ public:
        more than step_limit steps, which usually means an endless loop. */
     bool run()
     {
-        find_labels();
+        find_labels_and_variables();
         std::size_t steps = 0;
         for (std::size_t pc = 0; pc < tac_.code.size(); pc = execute(tac_.code[pc], pc)) {
             if (++steps > step_limit) {
@@ -98,11 +98,15 @@ private:
         memory_[operand.name] = value;
     }
 
-    void find_labels()
+    /* Records every label and declared variable before the program runs, so a
+       declaration inside a loop is listed once. */
+    void find_labels_and_variables()
     {
         for (std::size_t i = 0; i < tac_.code.size(); ++i) {
             if (tac_.code[i].op == TacOp::Label) {
                 labels_[tac_.code[i].label] = i;
+            } else if (tac_.code[i].op == TacOp::Declare) {
+                declared_.push_back(tac_.code[i].dest);
             }
         }
     }
@@ -111,8 +115,7 @@ private:
     std::size_t execute(const TacInstr& instr, std::size_t pc)
     {
         switch (instr.op) {
-            case TacOp::Declare:
-                declared_.push_back(instr.dest);
+            case TacOp::Declare:  // Storage exists for the whole run and starts at zero.
                 break;
             case TacOp::Copy:
                 write(instr.dest, read(instr.left));
