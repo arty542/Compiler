@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 60 steps.
+Semantic analysis passed.
+TAC written to agar_magar.citu.tac
+Assembly written to agar_magar.citu.s
+--- stderr

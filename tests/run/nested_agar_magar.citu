@@ -1,0 +1,20 @@
+main() shro
+    uint16 x;
+    int16 y;
+    char grade;
+    x medalo 70;
+    agar (x < 50) shro
+        grade medalo 70;
+    magar
+        agar (x < 80) shro
+            agar (x = 70) shro
+                grade medalo 66;
+                y medalo 1;
+            magar
+                grade medalo 67;
+            khatam
+        magar
+            grade medalo 65;
+        khatam
+    khatam
+khatam

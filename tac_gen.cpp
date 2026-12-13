@@ -130,16 +130,25 @@ private:
         }
     }
 
-    /* agar (c) shro A khatam  ->  if not c goto end; A; end: */
+    /* agar (c) shro A khatam           ->  if not c goto end; A; end:
+       agar (c) shro A magar B khatam   ->  if not c goto other; A; goto end;
+                                            other: B; end:                     */
     void gen_if(const Stmt& stmt)
     {
-        if (stmt.has_else) {
-            unsupported(stmt, "magar");
+        if (!stmt.has_else) {
+            const std::string end = new_label();
+            gen_jump_unless(stmt.condition, end);
+            gen_block(stmt.body);
+            emit_label(end);
             return;
         }
+        const std::string other = new_label();
         const std::string end = new_label();
-        gen_jump_unless(stmt.condition, end);
+        gen_jump_unless(stmt.condition, other);
         gen_block(stmt.body);
+        emit_goto(end);
+        emit_label(other);
+        gen_block(stmt.else_body);
         emit_label(end);
     }
 

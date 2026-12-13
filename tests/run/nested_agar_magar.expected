@@ -1,0 +1,8 @@
+exit: 0
+--- stdout
+Accepted in 164 steps.
+Semantic analysis passed.
+x_1 : uint16 = 70
+y_2 : int16 = 1
+grade_3 : char = 66
+--- stderr

@@ -1,0 +1,7 @@
+var x_1 : int16
+if x_1 >= 1 goto L1
+x_1 = 1
+goto L2
+L1:
+x_1 = 2
+L2:
