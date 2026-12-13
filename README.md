@@ -3,7 +3,7 @@
 Build and run the lexer, parser, semantic analyzer, and code generator as one C++17 executable.
 
 ```powershell
-g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp semantic.cpp semantic_ast.cpp types.cpp codegen.cpp -o build/citu.exe
+g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp semantic.cpp types.cpp codegen.cpp -o build/citu.exe
 .\build\citu.exe examples\sample.citu
 ```
 
@@ -34,8 +34,6 @@ Generation runs after successful syntax and semantic checks. It writes `<source>
 
 Each addition produces an explicit temporary such as `%t1`, followed by a copy for the update. Constant expressions retain their arithmetic instructions. The assembly uses 16-bit loads, additions, and stores. Variable and temporary storage starts at zero, and runtime overflow follows the low 16 bits of the result. The generated `main` returns zero.
 
-While the semantic analyzer moves from the parse tree to the AST, both versions are built. Set the environment variable `CITU_NEW_SEMA=1` to use the AST-based analyzer in `semantic_ast.cpp`, for example `CITU_NEW_SEMA=1 tests/run_tests.sh build/citu.exe` in Git Bash. It performs every check of `semantic.cpp`, using the type rules in `types.cpp`. The only visible difference is that several errors inside one expression are reported from left to right.
-
 ## Semantic rules
 
 - Declare a variable before using it. A name can be declared once per block.
@@ -48,6 +46,6 @@ While the semantic analyzer moves from the parse tree to the AST, both versions 
 
 ## Source files
 
-`main.cpp` reads the command line and the source file, then runs the stages in order and stops at the first failure. `lexer.cpp` splits the source text into tokens and retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `ast_builder.cpp` turns the parse tree into an AST that keeps only the meaning of the program (declarations, assignments, additions, agar/magar, jabtak and nikal); it is the only file besides the parser that depends on the order of children in each grammar rule, and it refuses nesting deeper than 1000 levels. `ast.h` defines the AST and `ast_print.cpp` prints it for `--ast`. `semantic.cpp` walks that tree with an explicit stack and maintains a symbol table. `codegen.cpp` lowers the validated tree to TAC instructions and translates those instructions to assembly. `citu.h` contains the shared structures and stage interfaces.
+`main.cpp` reads the command line and the source file, then runs the stages in order and stops at the first failure. `lexer.cpp` splits the source text into tokens and retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `ast_builder.cpp` turns the parse tree into an AST that keeps only the meaning of the program (declarations, assignments, additions, agar/magar, jabtak and nikal); it is the only file besides the parser that depends on the order of children in each grammar rule, and it refuses nesting deeper than 1000 levels. `ast.h` defines the AST and `ast_print.cpp` prints it for `--ast`. `semantic.cpp` checks the AST: each block opens a scope in a `ScopeStack`, every variable use is linked to its declaration, and the expression types are recorded in the AST; it returns the symbol table. `types.cpp` holds the type rules it uses. `codegen.cpp` lowers the validated tree to TAC instructions and translates those instructions to assembly. `citu.h` contains the shared structures and stage interfaces.
 
 The semantic pass performs one tree traversal and uses an ordered map for visible names. With fixed-length names, its worst-case time is O(n log n) and its memory use is O(n). Full parsing traces retain their O(n^2) output cost. Definite-assignment analysis and runtime overflow checking are future work.

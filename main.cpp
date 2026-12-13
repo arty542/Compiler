@@ -2,7 +2,6 @@
 #include "citu.h"
 #include "semantic.h"
 
-#include <cstdlib>
 
 #include <fstream>
 #include <iostream>
@@ -60,16 +59,8 @@ int print_ast(const std::vector<Token>& tokens, const std::vector<ParseNode>& tr
     return std::cout ? 0 : 1;
 }
 
-/* Temporary switch while the AST-based semantic analyzer replaces the
-   parse-tree-based one: set the environment variable CITU_NEW_SEMA=1. */
-bool use_new_semantic()
-{
-    const char* value = std::getenv("CITU_NEW_SEMA");
-    return value != nullptr && std::string_view(value) == "1";
-}
-
-/* Builds the AST and runs the AST-based semantic analyzer. */
-int check_with_ast(const std::vector<Token>& tokens, const std::vector<ParseNode>& tree, bool trace)
+/* Builds the AST and runs the semantic analyzer on it. */
+int analyze_program(const std::vector<Token>& tokens, const std::vector<ParseNode>& tree, bool trace)
 {
     Program program;
     if (!citu_build_ast(tokens.data(), tree, program)) {
@@ -105,9 +96,7 @@ int run_compiler(const Options& options)
     if (options.mode == "--ast") {
         return print_ast(tokens, tree);
     }
-    const int checked = use_new_semantic() ? check_with_ast(tokens, tree, trace)
-                                           : citu_analyze(tokens.data(), tree, trace);
-    if (checked != 0) {
+    if (analyze_program(tokens, tree, trace) != 0) {
         return 1;
     }
     if (options.mode == "--codegen") {

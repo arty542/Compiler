@@ -35,8 +35,6 @@ bool citu_lex(std::string_view source, std::vector<Token>& tokens);
 int citu_parse(const Token *tokens, std::size_t count, bool trace,
                std::vector<ParseNode>* tree = nullptr);
 
-int citu_analyze(const Token *tokens, const std::vector<ParseNode>& tree, bool trace);
-
 int citu_generate(const Token *tokens, const std::vector<ParseNode>& tree,
                   const std::string& source_path);
 
