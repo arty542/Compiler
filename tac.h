@@ -1,0 +1,50 @@
+#ifndef CITU_TAC_H
+#define CITU_TAC_H
+
+/*
+ * Three-address code (TAC): a simple list of instructions in which every
+ * instruction does at most one operation, such as "%t1 = x_1 + 1".
+ * The TAC generator produces it from the checked AST and the assembly
+ * writer turns it into x86-64 assembly.
+ */
+
+#include "ast.h"
+#include "semantic.h"
+
+#include <ostream>
+#include <string>
+#include <vector>
+
+enum class OperandKind { None, Variable, Temporary, Constant };
+
+struct Operand {
+    OperandKind kind = OperandKind::None;
+    std::string name;      // Variable: x_1. Temporary: %t1. Constant: its decimal spelling.
+    Symbol type = SYMBOLS; // The Citu type of the value, such as INT16.
+};
+
+enum class TacOp {
+    Declare,  // var dest : type
+    Copy,     // dest = left
+    Add,      // dest = left + right
+};
+
+struct TacInstr {
+    TacOp op = TacOp::Declare;
+    Operand dest;
+    Operand left;
+    Operand right;
+};
+
+struct TacProgram {
+    std::vector<TacInstr> code;
+};
+
+/* Builds TAC for a checked program. Returns false after reporting a
+   construct the code generator does not support yet. */
+bool citu_generate_tac(const Program& program, const SymbolTable& symbols, TacProgram& tac);
+
+/* Writes TAC in its text form, one instruction per line. */
+void citu_print_tac(const TacProgram& tac, std::ostream& output);
+
+#endif
