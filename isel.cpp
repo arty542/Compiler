@@ -181,6 +181,41 @@ private:
         store(dest, Reg::A);
     }
 
+    static MOperand label(const std::string& name)
+    {
+        MOperand operand;
+        operand.kind = MKind::Label;
+        operand.symbol = ".L" + name.substr(1);  // TAC L1 -> local assembly label .L1
+        return operand;
+    }
+
+    /* The jump condition for a TAC relation: signed integer types use jl/jge,
+       unsigned ones and reals (compared with ucomisd) use jb/jae. */
+    static Cond condition(Relation relation, Symbol type)
+    {
+        const bool below = !is_signed(type);
+        switch (relation) {
+            case Relation::Less: return below ? Cond::B : Cond::L;
+            case Relation::GreaterEqual: return below ? Cond::AE : Cond::GE;
+            case Relation::Equal: return Cond::E;
+            case Relation::NotEqual: return Cond::NE;
+        }
+        return Cond::E;
+    }
+
+    void compare_and_jump(const TacInstr& instr)
+    {
+        const Symbol type = instr.left.type;
+        load(Reg::A, instr.left);
+        load(Reg::D, instr.right);
+        if (type == REAL) {
+            emit(MOp::Ucomisd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
+        } else {
+            emit(MOp::Cmp, reg(Reg::A, size_of(type)), reg(Reg::D, size_of(type)));
+        }
+        program_.code.push_back({MOp::Jcc, label(instr.label), {}, condition(instr.relation, type)});
+    }
+
     void select(const TacInstr& instr)
     {
         switch (instr.op) {
@@ -205,6 +240,15 @@ private:
                     emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), reg(Reg::D, size_of(instr.dest.type)));
                 }
                 store(instr.dest, Reg::A);
+                break;
+            case TacOp::Label:
+                emit(MOp::Label, label(instr.label));
+                break;
+            case TacOp::Goto:
+                emit(MOp::Jmp, label(instr.label));
+                break;
+            case TacOp::IfGoto:
+                compare_and_jump(instr);
                 break;
         }
     }

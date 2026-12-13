@@ -2,6 +2,17 @@
 
 namespace {
 
+const char* relation_text(Relation relation)
+{
+    switch (relation) {
+        case Relation::Less: return "<";
+        case Relation::GreaterEqual: return ">=";
+        case Relation::Equal: return "=";
+        case Relation::NotEqual: return "!=";
+    }
+    return "?";
+}
+
 void print_instruction(const TacInstr& instr, std::ostream& output)
 {
     switch (instr.op) {
@@ -16,6 +27,16 @@ void print_instruction(const TacInstr& instr, std::ostream& output)
             break;
         case TacOp::Add:
             output << instr.dest.name << " = " << instr.left.name << " + " << instr.right.name;
+            break;
+        case TacOp::Label:
+            output << instr.label << ':';
+            break;
+        case TacOp::Goto:
+            output << "goto " << instr.label;
+            break;
+        case TacOp::IfGoto:
+            output << "if " << instr.left.name << ' ' << relation_text(instr.relation) << ' '
+                   << instr.right.name << " goto " << instr.label;
             break;
     }
     output << '\n';

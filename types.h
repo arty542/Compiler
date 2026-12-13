@@ -35,6 +35,11 @@ bool literal_value(const std::string& text, Value& value, std::string& problem);
    than uint32 can hold; `result` is then invalid. */
 bool add_values(const Value& left, const Value& right, Value& result);
 
+/* The type in which two values of these types are compared: real if either
+   is real, otherwise the smallest integer type that holds both ranges (or
+   real when no integer type does). */
+Symbol common_type(Symbol left, Symbol right);
+
 /* Whether `source` may be assigned to a variable of integer type `target`. */
 bool value_fits(const Value& source, Symbol target);
 

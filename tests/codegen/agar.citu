@@ -1,0 +1,26 @@
+main() shro
+    int16 s;
+    uint16 u;
+    real r;
+    int32 n;
+    s medalo 30000;
+    s medalo s + s;
+    u medalo 40000;
+    agar (s < u) shro
+        n medalo 1;
+    khatam
+    agar (u < s) shro
+        n medalo n + 10;
+    khatam
+    agar (s = 0 + s) shro
+        int32 n;
+        n medalo 500;
+        r medalo 2.5;
+    khatam
+    agar (r < 2.25) shro
+        n medalo n + 100;
+    khatam
+    agar (r = 2.5) shro
+        n medalo n + 1000;
+    khatam
+khatam

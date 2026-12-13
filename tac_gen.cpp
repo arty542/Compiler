@@ -1,4 +1,5 @@
 #include "tac.h"
+#include "types.h"
 
 #include <cstdio>
 #include <iostream>
@@ -50,6 +51,7 @@ private:
     const CodegenOptions& options_;
     TacProgram& tac_;
     std::size_t temporary_ = 0;
+    std::size_t label_ = 0;
     bool ok_ = true;
 
     void unsupported(const Stmt& stmt, const char* what)
@@ -61,7 +63,12 @@ private:
 
     void emit(TacOp op, const Operand& dest, const Operand& left = {}, const Operand& right = {})
     {
-        tac_.code.push_back({op, dest, left, right});
+        TacInstr instr;
+        instr.op = op;
+        instr.dest = dest;
+        instr.left = left;
+        instr.right = right;
+        tac_.code.push_back(instr);
     }
 
     /* A declared variable is named after its declaration, such as x_1, so two
@@ -70,6 +77,27 @@ private:
     {
         const VariableInfo& info = symbols_.variables[declaration];
         return {OperandKind::Variable, info.name + "_" + std::to_string(declaration + 1), info.type};
+    }
+
+    std::string new_label()
+    {
+        return "L" + std::to_string(++label_);
+    }
+
+    void emit_label(const std::string& label)
+    {
+        TacInstr instr;
+        instr.op = TacOp::Label;
+        instr.label = label;
+        tac_.code.push_back(instr);
+    }
+
+    void emit_goto(const std::string& label)
+    {
+        TacInstr instr;
+        instr.op = TacOp::Goto;
+        instr.label = label;
+        tac_.code.push_back(instr);
     }
 
     Operand new_temporary(Symbol type)
@@ -96,10 +124,38 @@ private:
             case StmtKind::Assign:
                 gen_assign(stmt);
                 break;
-            case StmtKind::If: unsupported(stmt, "agar"); break;
+            case StmtKind::If: gen_if(stmt); break;
             case StmtKind::While: unsupported(stmt, "jabtak"); break;
             case StmtKind::Break: unsupported(stmt, "nikal"); break;
         }
+    }
+
+    /* agar (c) shro A khatam  ->  if not c goto end; A; end: */
+    void gen_if(const Stmt& stmt)
+    {
+        if (stmt.has_else) {
+            unsupported(stmt, "magar");
+            return;
+        }
+        const std::string end = new_label();
+        gen_jump_unless(stmt.condition, end);
+        gen_block(stmt.body);
+        emit_label(end);
+    }
+
+    /* Jumps to `label` when the condition is false. Both sides are compared
+       in a common type, and the opposite relation is tested: "i < 5" jumps
+       away when "i >= 5". */
+    void gen_jump_unless(const Condition& condition, const std::string& label)
+    {
+        const Symbol type = common_type(condition.left->type, condition.right->type);
+        TacInstr instr;
+        instr.op = TacOp::IfGoto;
+        instr.left = convert(gen_expression(*condition.left), type);
+        instr.right = convert(gen_expression(*condition.right), type);
+        instr.relation = condition.op == CompareOp::Less ? Relation::GreaterEqual : Relation::NotEqual;
+        instr.label = label;
+        tac_.code.push_back(instr);
     }
 
     void gen_assign(const Stmt& stmt)

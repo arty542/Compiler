@@ -46,10 +46,17 @@ public:
     {
     }
 
+    /* Runs the program from its first instruction. Returns false if it takes
+       more than step_limit steps, which usually means an endless loop. */
     bool run()
     {
-        for (std::size_t pc = 0; pc < tac_.code.size(); ++pc) {
-            execute(tac_.code[pc]);
+        find_labels();
+        std::size_t steps = 0;
+        for (std::size_t pc = 0; pc < tac_.code.size(); pc = execute(tac_.code[pc], pc)) {
+            if (++steps > step_limit) {
+                std::cerr << "Run error: the program did not finish within " << step_limit << " steps.\n";
+                return false;
+            }
         }
         return true;
     }
@@ -63,7 +70,10 @@ public:
     }
 
 private:
+    static constexpr std::size_t step_limit = 50000000;
+
     const TacProgram& tac_;
+    std::map<std::string, std::size_t> labels_;  // Label name -> instruction index.
     std::map<std::string, RunValue> memory_;
     std::vector<Operand> declared_;
 
@@ -88,7 +98,17 @@ private:
         memory_[operand.name] = value;
     }
 
-    void execute(const TacInstr& instr)
+    void find_labels()
+    {
+        for (std::size_t i = 0; i < tac_.code.size(); ++i) {
+            if (tac_.code[i].op == TacOp::Label) {
+                labels_[tac_.code[i].label] = i;
+            }
+        }
+    }
+
+    /* Executes one instruction and returns the index of the next one. */
+    std::size_t execute(const TacInstr& instr, std::size_t pc)
     {
         switch (instr.op) {
             case TacOp::Declare:
@@ -103,7 +123,31 @@ private:
             case TacOp::Add:
                 write(instr.dest, add(read(instr.left), read(instr.right), instr.dest.type));
                 break;
+            case TacOp::Label:
+                break;
+            case TacOp::Goto:
+                return labels_.at(instr.label);
+            case TacOp::IfGoto:
+                if (holds(instr)) {
+                    return labels_.at(instr.label);
+                }
+                break;
         }
+        return pc + 1;
+    }
+
+    bool holds(const TacInstr& instr) const
+    {
+        const RunValue left = read(instr.left);
+        const RunValue right = read(instr.right);
+        const bool real = instr.left.type == REAL;
+        switch (instr.relation) {
+            case Relation::Less: return real ? left.real < right.real : left.integer < right.integer;
+            case Relation::GreaterEqual: return real ? left.real >= right.real : left.integer >= right.integer;
+            case Relation::Equal: return real ? left.real == right.real : left.integer == right.integer;
+            case Relation::NotEqual: return real ? left.real != right.real : left.integer != right.integer;
+        }
+        return false;
     }
 
     /* Widening keeps the value; an integer becomes a real with the same value. */

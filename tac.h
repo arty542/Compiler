@@ -29,13 +29,20 @@ enum class TacOp {
     Copy,     // dest = left
     Convert,  // dest = (type) left, widening left to dest's type
     Add,      // dest = left + right
+    Label,    // label:
+    Goto,     // goto label
+    IfGoto,   // if left relation right goto label
 };
+
+enum class Relation { Less, GreaterEqual, Equal, NotEqual };
 
 struct TacInstr {
     TacOp op = TacOp::Declare;
     Operand dest;
     Operand left;
     Operand right;
+    std::string label;                   // Label, Goto, IfGoto.
+    Relation relation = Relation::Less;  // IfGoto.
 };
 
 struct TacProgram {

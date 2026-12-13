@@ -106,6 +106,14 @@ bool add_values(const Value& left, const Value& right, Value& result)
     return true;
 }
 
+Symbol common_type(Symbol left, Symbol right)
+{
+    if (left == REAL || right == REAL) {
+        return REAL;
+    }
+    return covering_type({left, std::nullopt}, {right, std::nullopt});
+}
+
 bool value_fits(const Value& source, Symbol target)
 {
     const auto target_range = type_limits(target);
