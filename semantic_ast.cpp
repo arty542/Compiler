@@ -1,4 +1,5 @@
 #include "semantic.h"
+#include "types.h"
 
 #include <iostream>
 #include <map>
@@ -117,8 +118,15 @@ private:
 
     void check_assign(Stmt& stmt)
     {
-        check_expression(*stmt.target);
-        check_expression(*stmt.value);
+        const Value target = check_expression(*stmt.target);
+        const Value source = check_expression(*stmt.value);
+        if (target.type == SYMBOLS || source.type == SYMBOLS || target.type == REAL) {
+            return;  // Invalid parts were already reported; real accepts every number.
+        }
+        if (!value_fits(source, target.type)) {
+            error(stmt.pos, "cannot assign " + std::string(citu_symbol_names[source.type]) + " to " +
+                            citu_symbol_names[target.type] + " '" + stmt.target->text + "'.");
+        }
     }
 
     void check_if(Stmt& stmt)
@@ -151,31 +159,65 @@ private:
         check_expression(*condition.right);
     }
 
-    void check_expression(Expr& expr)
+    /* Checks an expression, records its type in the AST and returns its value. */
+    Value check_expression(Expr& expr)
     {
+        Value value;
         switch (expr.kind) {
-            case ExprKind::Number:
-                break;
-            case ExprKind::Var:
-                check_variable(expr);
-                break;
-            case ExprKind::Add:
-                check_expression(*expr.left);
-                check_expression(*expr.right);
-                break;
+            case ExprKind::Number: value = check_number(expr); break;
+            case ExprKind::Var: value = check_variable(expr); break;
+            case ExprKind::Add: value = check_add(expr); break;
         }
+        expr.type = value.type;
+        return value;
     }
 
-    /* The index is checked first, matching the order of the earlier analyzer. */
-    void check_variable(Expr& expr)
+    Value check_number(const Expr& expr)
     {
-        if (expr.index) {
-            check_expression(*expr.index);
+        Value value;
+        std::string problem;
+        if (!literal_value(expr.text, value, problem)) {
+            error(expr.pos, problem);
         }
+        return value;
+    }
+
+    Value check_add(Expr& expr)
+    {
+        const Value left = check_expression(*expr.left);
+        const Value right = check_expression(*expr.right);
+        Value sum;
+        if (!add_values(left, right, sum)) {
+            error(expr.pos, "constant addition exceeds uint32.");
+        }
+        return sum;
+    }
+
+    /* The index is checked first, matching the order of the earlier analyzer.
+       Every declared variable is a scalar, so any index is an error. */
+    Value check_variable(Expr& expr)
+    {
+        Value index;
+        if (expr.index) {
+            index = check_expression(*expr.index);
+        }
+        Value result;
         expr.declaration = scopes_.find(expr.text);
         if (expr.declaration == no_declaration) {
             error(expr.pos, "'" + expr.text + "' is used before a visible declaration.");
+        } else {
+            result.type = symbols_.variables[expr.declaration].type;
         }
+        if (expr.index) {
+            if (index.type == REAL) {
+                error(expr.index->start, "an index must have an integer type.");
+            }
+            if (result.type != SYMBOLS) {
+                error(expr.pos, "'" + expr.text + "' is a scalar and cannot be indexed.");
+                return {};
+            }
+        }
+        return result;
     }
 };
 

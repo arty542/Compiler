@@ -37,6 +37,7 @@ struct Expr {
 
     // Filled in by the semantic analyzer:
     std::size_t declaration = no_declaration;  // Var: the symbol table entry it refers to.
+    Symbol type = SYMBOLS;                     // The expression's type; SYMBOLS if invalid.
 };
 
 enum class CompareOp { Less, Equal };
