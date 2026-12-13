@@ -69,6 +69,20 @@ Optimizer 2 works across blocks (`opt_global.cpp`):
 - Jump clean-up: a condition on two constants is decided while compiling (it becomes `goto` or disappears), a jump to the next line is removed, code after a `goto` that no label leads to is removed, a jump to a label that only jumps again goes straight to the final target, and labels nothing jumps to are removed. Fewer labels mean longer blocks, which gives Optimizer 1 more to work with.
 - Liveness and dead stores: liveness analysis finds, for each block, the variables and temporaries whose value may still be read later; every declared variable is live at the end of the program, because its final value is the result. A copy, addition or conversion whose result is not live is removed, so `x = 1; x = y + 2` keeps only the second store. `--blocks` shows the live set at the end of each block.
 
+`examples/optimizer.citu` exercises every pass (a value overwritten before it is read, an `agar` that can never run, a repeated sum inside a loop, `nikal`). Its size at each level, with identical results:
+
+| Level | TAC lines | Assembly lines |
+|---|---|---|
+| `-O0` | 33 | 123 |
+| `-O1` | 29 | 76 |
+| `-O2` | 21 | 69 |
+
+```bash
+build/citu.exe examples/optimizer.citu --codegen -O2
+build/citu.exe examples/optimizer.citu --blocks -O2
+build/citu.exe examples/optimizer.citu --run-tac -O2
+```
+
 ## Semantic rules
 
 - Declare a variable before using it. A name can be declared once per block.
