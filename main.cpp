@@ -2,6 +2,8 @@
 #include "citu.h"
 #include "codegen.h"
 #include "semantic.h"
+#include "tac.h"
+#include "tac_run.h"
 
 
 #include <fstream>
@@ -12,7 +14,7 @@
 
 namespace {
 
-enum class Mode { Trace, Check, Ast, Codegen };
+enum class Mode { Trace, Check, Ast, Codegen, RunTac };
 
 struct Options {
     const char* source_path = nullptr;
@@ -23,7 +25,7 @@ struct Options {
 
 bool print_usage()
 {
-    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen] [-O0|-O1]\n";
+    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen|--run-tac] [-O0|-O1]\n";
     return false;
 }
 
@@ -42,6 +44,8 @@ bool apply_option(std::string_view option, Options& options)
         mode = Mode::Ast;
     } else if (option == "--codegen") {
         mode = Mode::Codegen;
+    } else if (option == "--run-tac") {
+        mode = Mode::RunTac;
     } else {
         return false;
     }
@@ -142,10 +146,14 @@ int run_compiler(const Options& options)
     if (!analyze_program(tokens, tree, trace, program, symbols)) {
         return 1;
     }
+    CodegenOptions codegen;
+    codegen.optimization_level = options.optimization_level;
     if (options.mode == Mode::Codegen) {
-        CodegenOptions codegen;
-        codegen.optimization_level = options.optimization_level;
         return citu_generate(program, symbols, options.source_path, codegen);
+    }
+    if (options.mode == Mode::RunTac) {
+        TacProgram tac;
+        return citu_generate_tac(program, symbols, codegen, tac) ? citu_run_tac(tac, std::cout) : 1;
     }
     return 0;
 }
