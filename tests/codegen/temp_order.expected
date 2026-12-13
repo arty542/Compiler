@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 66 steps.
+Semantic analysis passed.
+TAC written to temp_order.citu.tac
+Assembly written to temp_order.citu.s
+--- stderr

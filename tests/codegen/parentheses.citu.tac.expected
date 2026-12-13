@@ -1,0 +1,9 @@
+var a : int16
+var b : int16
+var c : int16
+a = 30000
+%t1 = a + 10
+%t2 = a + 7
+%t3 = %t1 + %t2
+b = %t3
+c = b

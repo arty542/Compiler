@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+Accepted in 52 steps.
+--- stderr
+Semantic error at 5:5: cannot assign int16 to uint16 'b'.
+Semantic analysis failed with 1 error(s).

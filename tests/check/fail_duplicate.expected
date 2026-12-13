@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+Accepted in 20 steps.
+--- stderr
+Semantic error at 3:12: 'x' is already declared in this block.
+Semantic analysis failed with 1 error(s).

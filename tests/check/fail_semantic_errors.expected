@@ -1,0 +1,8 @@
+exit: 1
+--- stdout
+Accepted in 40 steps.
+--- stderr
+Semantic error at 3:5: 'y' is used before a visible declaration.
+Semantic error at 4:5: cannot assign int32 to int16 'x'.
+Semantic error at 5:5: nikal requires an enclosing jabtak loop.
+Semantic analysis failed with 3 error(s).

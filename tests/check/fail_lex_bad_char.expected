@@ -1,0 +1,4 @@
+exit: 1
+--- stdout
+--- stderr
+Lexical error at 3:16: unexpected byte 35.

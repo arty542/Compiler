@@ -1,0 +1,16 @@
+main() shro
+    int16 x;
+    x medalo 1;
+    jabtak (x < 3) shro
+        int32 x;
+        x medalo 70000;
+        nikal;
+    khatam
+    agar (x = 1) shro
+        char c;
+        c medalo 65;
+    magar
+        uint16 c;
+        c medalo 65535;
+    khatam
+khatam

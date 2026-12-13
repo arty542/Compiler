@@ -4,19 +4,29 @@ Build and run the lexer, parser, semantic analyzer, and code generator as one C+
 
 ```powershell
 g++ -std=c++17 lexer.cpp parser.cpp semantic.cpp codegen.cpp -o build/citu.exe
-.\build\citu.exe sample.citu
+.\build\citu.exe examples\sample.citu
 ```
 
 Add `--check` for a brief result. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
+
+## Tests
+
+The `tests` folder holds small Citu programs and their expected results. `tests/check` runs each program with `--check`, `tests/codegen` runs it with `--codegen` and also compares the `.tac` and `.s` files, and `tests/trace` compares the full parser trace and symbol table. Run every test from Git Bash after building:
+
+```bash
+tests/run_tests.sh build/citu.exe
+```
+
+After an intentional change in output, save the new results with `tests/run_tests.sh build/citu.exe --update` and review them with `git diff tests/` before committing. Example programs are in `examples`.
 
 ## Code Gen 1 starter
 
 The first increment supports straight-line `int16` declarations, updates, variable references, integer literals, parentheses, and addition. Unsupported constructs report a code generation error.
 
 ```powershell
-.\build\citu.exe codegen.citu --codegen
-Get-Content codegen.citu.tac
-gcc codegen.citu.s -o build/generated.exe
+.\build\citu.exe examples\codegen.citu --codegen
+Get-Content examples\codegen.citu.tac
+gcc examples\codegen.citu.s -o build/generated.exe
 .\build\generated.exe
 ```
 

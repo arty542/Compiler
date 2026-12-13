@@ -1,0 +1,6 @@
+main() shro
+    real base;
+    real total;
+    base medalo 2.5;
+    total medalo (base + 1.5) + 3;
+khatam

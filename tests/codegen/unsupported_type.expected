@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+Accepted in 25 steps.
+Semantic analysis passed.
+--- stderr
+Code generation error at 2:5: this first version supports int16 declarations and updates only.

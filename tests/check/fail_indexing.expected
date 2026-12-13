@@ -1,0 +1,8 @@
+exit: 1
+--- stdout
+Accepted in 50 steps.
+--- stderr
+Semantic error at 3:5: 'x' is a scalar and cannot be indexed.
+Semantic error at 4:16: an index must have an integer type.
+Semantic error at 4:14: 'x' is a scalar and cannot be indexed.
+Semantic analysis failed with 3 error(s).

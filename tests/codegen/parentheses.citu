@@ -1,0 +1,8 @@
+main() shro
+    int16 a;
+    int16 b;
+    int16 c;
+    a medalo 30000;
+    b medalo (a + 10) + (a + 007);
+    c medalo b;
+khatam

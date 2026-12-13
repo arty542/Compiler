@@ -1,0 +1,7 @@
+exit: 1
+--- stdout
+Accepted in 42 steps.
+--- stderr
+Semantic error at 3:43: constant addition exceeds uint32.
+Semantic error at 3:25: constant addition exceeds uint32.
+Semantic analysis failed with 2 error(s).

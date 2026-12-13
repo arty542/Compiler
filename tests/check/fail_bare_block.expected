@@ -1,0 +1,4 @@
+exit: 1
+--- stdout
+--- stderr
+Syntax error at 3:5: found shro while expecting L.

@@ -1,0 +1,173 @@
+exit: 0
+--- stdout
+Productions
+1: P -> main ( ) shro L khatam
+2: L -> S L
+3: L -> epsilon
+4: S -> T id ;
+5: S -> jabtak ( C ) shro L khatam
+6: S -> agar ( C ) shro L O khatam
+7: S -> nikal ;
+8: S -> V medalo E ;
+9: O -> magar L
+10: O -> epsilon
+11: T -> int16
+12: T -> int32
+13: T -> uint16
+14: T -> uint32
+15: T -> real
+16: T -> char
+17: C -> E R E
+18: R -> <
+19: R -> =
+20: E -> F Q
+21: Q -> + F Q
+22: Q -> epsilon
+23: F -> V
+24: F -> num
+25: F -> ( E )
+26: V -> id J
+27: J -> [ E ]
+28: J -> epsilon
+
+FIRST and FOLLOW sets
+FIRST(P) = { main }
+FOLLOW(P) = { $ }
+FIRST(L) = { int16 int32 uint16 uint32 real char jabtak agar nikal id epsilon }
+FOLLOW(L) = { magar khatam }
+FIRST(S) = { int16 int32 uint16 uint32 real char jabtak agar nikal id }
+FOLLOW(S) = { int16 int32 uint16 uint32 real char jabtak agar magar nikal khatam id }
+FIRST(T) = { int16 int32 uint16 uint32 real char }
+FOLLOW(T) = { id }
+FIRST(O) = { magar epsilon }
+FOLLOW(O) = { khatam }
+FIRST(C) = { id num ( }
+FOLLOW(C) = { ) }
+FIRST(R) = { < = }
+FOLLOW(R) = { id num ( }
+FIRST(E) = { id num ( }
+FOLLOW(E) = { ) ] < = ; }
+FIRST(Q) = { + epsilon }
+FOLLOW(Q) = { ) ] < = ; }
+FIRST(F) = { id num ( }
+FOLLOW(F) = { ) ] < = + ; }
+FIRST(V) = { id }
+FOLLOW(V) = { medalo ) ] < = + ; }
+FIRST(J) = { [ epsilon }
+FOLLOW(J) = { medalo ) ] < = + ; }
+
+LL(1) lookup table (0 = error)
+Symbol     int16   int32  uint16  uint32    real    char    main  jabtak    agar   magar   nikal  medalo    shro  khatam      id     num       (       )       [       ]       <       =       +       ;       $
+P              0       0       0       0       0       0       1       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+L              2       2       2       2       2       2       0       2       2       3       2       0       0       3       2       0       0       0       0       0       0       0       0       0       0
+S              4       4       4       4       4       4       0       5       6       0       7       0       0       0       8       0       0       0       0       0       0       0       0       0       0
+T             11      12      13      14      15      16       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0
+O              0       0       0       0       0       0       0       0       0       9       0       0       0      10       0       0       0       0       0       0       0       0       0       0       0
+C              0       0       0       0       0       0       0       0       0       0       0       0       0       0      17      17      17       0       0       0       0       0       0       0       0
+R              0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0      18      19       0       0       0
+E              0       0       0       0       0       0       0       0       0       0       0       0       0       0      20      20      20       0       0       0       0       0       0       0       0
+Q              0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0       0      22       0      22      22      22      21      22       0
+F              0       0       0       0       0       0       0       0       0       0       0       0       0       0      23      24      25       0       0       0       0       0       0       0       0
+V              0       0       0       0       0       0       0       0       0       0       0       0       0       0      26       0       0       0       0       0       0       0       0       0       0
+J              0       0       0       0       0       0       0       0       0       0       0      28       0       0       0       0       0      28      27      28      28      28      28      28       0
+No conflicts.
+
+Step | Stack (top first) | Remaining input | Action
+1 | P $ | main ( ) shro int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 1: P -> main ( ) shro L khatam
+2 | main ( ) shro L khatam $ | main ( ) shro int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match main
+3 | ( ) shro L khatam $ | ( ) shro int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match (
+4 | ) shro L khatam $ | ) shro int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match )
+5 | shro L khatam $ | shro int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match shro
+6 | L khatam $ | int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 2: L -> S L
+7 | S L khatam $ | int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 4: S -> T id ;
+8 | T id ; L khatam $ | int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 11: T -> int16
+9 | int16 id ; L khatam $ | int16 id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match int16
+10 | id ; L khatam $ | id ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match id
+11 | ; L khatam $ | ; id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match ;
+12 | L khatam $ | id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 2: L -> S L
+13 | S L khatam $ | id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 8: S -> V medalo E ;
+14 | V medalo E ; L khatam $ | id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 26: V -> id J
+15 | id J medalo E ; L khatam $ | id medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match id
+16 | J medalo E ; L khatam $ | medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 28: J -> epsilon
+17 | medalo E ; L khatam $ | medalo num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match medalo
+18 | E ; L khatam $ | num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 20: E -> F Q
+19 | F Q ; L khatam $ | num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 24: F -> num
+20 | num Q ; L khatam $ | num ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match num
+21 | Q ; L khatam $ | ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 22: Q -> epsilon
+22 | ; L khatam $ | ; jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match ;
+23 | L khatam $ | jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 2: L -> S L
+24 | S L khatam $ | jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 5: S -> jabtak ( C ) shro L khatam
+25 | jabtak ( C ) shro L khatam L khatam $ | jabtak ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match jabtak
+26 | ( C ) shro L khatam L khatam $ | ( id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match (
+27 | C ) shro L khatam L khatam $ | id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 17: C -> E R E
+28 | E R E ) shro L khatam L khatam $ | id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 20: E -> F Q
+29 | F Q R E ) shro L khatam L khatam $ | id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 23: F -> V
+30 | V Q R E ) shro L khatam L khatam $ | id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 26: V -> id J
+31 | id J Q R E ) shro L khatam L khatam $ | id < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match id
+32 | J Q R E ) shro L khatam L khatam $ | < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 28: J -> epsilon
+33 | Q R E ) shro L khatam L khatam $ | < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 22: Q -> epsilon
+34 | R E ) shro L khatam L khatam $ | < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 18: R -> <
+35 | < E ) shro L khatam L khatam $ | < num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match <
+36 | E ) shro L khatam L khatam $ | num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 20: E -> F Q
+37 | F Q ) shro L khatam L khatam $ | num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 24: F -> num
+38 | num Q ) shro L khatam L khatam $ | num ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match num
+39 | Q ) shro L khatam L khatam $ | ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 22: Q -> epsilon
+40 | ) shro L khatam L khatam $ | ) shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match )
+41 | shro L khatam L khatam $ | shro agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match shro
+42 | L khatam L khatam $ | agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 2: L -> S L
+43 | S L khatam L khatam $ | agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 6: S -> agar ( C ) shro L O khatam
+44 | agar ( C ) shro L O khatam L khatam L khatam $ | agar ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match agar
+45 | ( C ) shro L O khatam L khatam L khatam $ | ( id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match (
+46 | C ) shro L O khatam L khatam L khatam $ | id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 17: C -> E R E
+47 | E R E ) shro L O khatam L khatam L khatam $ | id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 20: E -> F Q
+48 | F Q R E ) shro L O khatam L khatam L khatam $ | id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 23: F -> V
+49 | V Q R E ) shro L O khatam L khatam L khatam $ | id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 26: V -> id J
+50 | id J Q R E ) shro L O khatam L khatam L khatam $ | id = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match id
+51 | J Q R E ) shro L O khatam L khatam L khatam $ | = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 28: J -> epsilon
+52 | Q R E ) shro L O khatam L khatam L khatam $ | = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 22: Q -> epsilon
+53 | R E ) shro L O khatam L khatam L khatam $ | = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 19: R -> =
+54 | = E ) shro L O khatam L khatam L khatam $ | = num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match =
+55 | E ) shro L O khatam L khatam L khatam $ | num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 20: E -> F Q
+56 | F Q ) shro L O khatam L khatam L khatam $ | num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 24: F -> num
+57 | num Q ) shro L O khatam L khatam L khatam $ | num ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match num
+58 | Q ) shro L O khatam L khatam L khatam $ | ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | 22: Q -> epsilon
+59 | ) shro L O khatam L khatam L khatam $ | ) shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match )
+60 | shro L O khatam L khatam L khatam $ | shro nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match shro
+61 | L O khatam L khatam L khatam $ | nikal ; magar id medalo id + num ; khatam khatam khatam $ | 2: L -> S L
+62 | S L O khatam L khatam L khatam $ | nikal ; magar id medalo id + num ; khatam khatam khatam $ | 7: S -> nikal ;
+63 | nikal ; L O khatam L khatam L khatam $ | nikal ; magar id medalo id + num ; khatam khatam khatam $ | Match nikal
+64 | ; L O khatam L khatam L khatam $ | ; magar id medalo id + num ; khatam khatam khatam $ | Match ;
+65 | L O khatam L khatam L khatam $ | magar id medalo id + num ; khatam khatam khatam $ | 3: L -> epsilon
+66 | O khatam L khatam L khatam $ | magar id medalo id + num ; khatam khatam khatam $ | 9: O -> magar L
+67 | magar L khatam L khatam L khatam $ | magar id medalo id + num ; khatam khatam khatam $ | Match magar
+68 | L khatam L khatam L khatam $ | id medalo id + num ; khatam khatam khatam $ | 2: L -> S L
+69 | S L khatam L khatam L khatam $ | id medalo id + num ; khatam khatam khatam $ | 8: S -> V medalo E ;
+70 | V medalo E ; L khatam L khatam L khatam $ | id medalo id + num ; khatam khatam khatam $ | 26: V -> id J
+71 | id J medalo E ; L khatam L khatam L khatam $ | id medalo id + num ; khatam khatam khatam $ | Match id
+72 | J medalo E ; L khatam L khatam L khatam $ | medalo id + num ; khatam khatam khatam $ | 28: J -> epsilon
+73 | medalo E ; L khatam L khatam L khatam $ | medalo id + num ; khatam khatam khatam $ | Match medalo
+74 | E ; L khatam L khatam L khatam $ | id + num ; khatam khatam khatam $ | 20: E -> F Q
+75 | F Q ; L khatam L khatam L khatam $ | id + num ; khatam khatam khatam $ | 23: F -> V
+76 | V Q ; L khatam L khatam L khatam $ | id + num ; khatam khatam khatam $ | 26: V -> id J
+77 | id J Q ; L khatam L khatam L khatam $ | id + num ; khatam khatam khatam $ | Match id
+78 | J Q ; L khatam L khatam L khatam $ | + num ; khatam khatam khatam $ | 28: J -> epsilon
+79 | Q ; L khatam L khatam L khatam $ | + num ; khatam khatam khatam $ | 21: Q -> + F Q
+80 | + F Q ; L khatam L khatam L khatam $ | + num ; khatam khatam khatam $ | Match +
+81 | F Q ; L khatam L khatam L khatam $ | num ; khatam khatam khatam $ | 24: F -> num
+82 | num Q ; L khatam L khatam L khatam $ | num ; khatam khatam khatam $ | Match num
+83 | Q ; L khatam L khatam L khatam $ | ; khatam khatam khatam $ | 22: Q -> epsilon
+84 | ; L khatam L khatam L khatam $ | ; khatam khatam khatam $ | Match ;
+85 | L khatam L khatam L khatam $ | khatam khatam khatam $ | 3: L -> epsilon
+86 | khatam L khatam L khatam $ | khatam khatam khatam $ | Match khatam
+87 | L khatam L khatam $ | khatam khatam $ | 3: L -> epsilon
+88 | khatam L khatam $ | khatam khatam $ | Match khatam
+89 | L khatam $ | khatam $ | 3: L -> epsilon
+90 | khatam $ | khatam $ | Match khatam
+91 | $ | $ | ACCEPT
+Accepted in 91 steps.
+
+Symbol table
+Name | Type | Scope depth | Declaration
+i | int16 | 1 | 2:11
+Semantic analysis passed.
+--- stderr

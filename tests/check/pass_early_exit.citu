@@ -1,0 +1,12 @@
+main() shro
+    int16 i;
+    i medalo 0;
+    jabtak (i < 5) shro
+        agar (i = 3) shro
+            nikal;
+        magar
+            i medalo i + 1;
+        khatam
+    khatam
+khatam
+

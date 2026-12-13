@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+Accepted in 25 steps.
+--- stderr
+Semantic error at 3:5: cannot assign real to int16 'x'.
+Semantic analysis failed with 1 error(s).

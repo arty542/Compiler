@@ -1,0 +1,10 @@
+main() shro
+    uint16 i;
+    int32 sum;
+    i medalo 1;
+    sum medalo 0;
+    jabtak (i < 5) shro
+        sum medalo sum + i;
+        i medalo i + 1;
+    khatam
+khatam
