@@ -19,9 +19,9 @@ The `tests` folder holds small Citu programs and their expected results. `tests/
 tests/run_tests.sh build/citu.exe
 ```
 
-A test can add options, such as `-O1`, in a `<name>.flags` file next to it. After an intentional change in output, save the new results with `tests/run_tests.sh build/citu.exe --update` and review them with `git diff tests/` before committing. Example programs are in `examples`.
+A test can add options, such as `-O0`, in a `<name>.flags` file next to it; the tests that check plain code use `-O0`. After an intentional change in output, save the new results with `tests/run_tests.sh build/citu.exe --update` and review them with `git diff tests/` before committing. Example programs are in `examples`.
 
-## Code Gen 1 starter
+## Code generation
 
 Code generation supports the whole language: `jabtak` loops with `nikal`, `agar`/`magar` blocks and straight-line code with variables of every type (`int16`, `int32`, `uint16`, `uint32`, `char` and `real`), number literals, parentheses, and addition. Both sides of an addition are first widened to the type chosen by semantic analysis: TAC shows this as `%t1 = (int32) s_2`, and the assembly uses `movsx` for signed and `movzx` for unsigned values. Real values use the SSE registers `xmm0` and `xmm1` (`movsd`, `addsd`); an integer becomes a real through `cvtsi2sd` after it is widened to 64 bits, and each real literal is stored once in the data section (`citu_r1`, ...). A condition becomes a jump past the block when it is false: TAC `if i_1 >= 5 goto L1` and assembly `cmp` with `jge` (signed), `jae` (unsigned) or `ucomisd` with `jae` (real). Both sides of a comparison are first converted to a common type, so `int16 < uint16` is compared as `int32`. `nikal` becomes a jump to the end label of the innermost loop.
 
@@ -34,16 +34,24 @@ gcc examples\codegen.citu.s -o build/generated.exe
 
 Generation runs after successful syntax and semantic checks. It writes `<source>.tac` and `<source>.s`. The assembly targets x86-64 GNU assembler syntax, using Intel instruction notation, and was verified with the installed MinGW GCC toolchain.
 
-Each variable is named after its declaration, in declaration order, such as `x_1` and `y_2`, so variables with the same name in different blocks get separate storage. Each addition produces an explicit temporary such as `%t1`, followed by a copy for the update. Constant expressions retain their arithmetic instructions. The assembly uses 16-bit loads, additions, and stores. Variable and temporary storage starts at zero, and runtime overflow follows the low 16 bits of the result. The generated `main` returns zero.
+Each variable is named after its declaration, in declaration order, such as `x_1` and `y_2`, so variables with the same name in different blocks get separate storage. At `-O0` each addition produces an explicit temporary such as `%t1`, followed by a copy for the update, and constant expressions keep their add instructions. Loads, stores and data slots use the size of each type (1, 2, 4 or 8 bytes). Variable and temporary storage starts at zero, and integer overflow keeps the low 8, 16 or 32 bits of the result's type. The generated `main` returns zero.
 
 ## Code Gen 2 (-O1)
 
-`-O1` keeps the meaning of `-O0` and makes small improvements while generating code:
+`-O1` is the default for `--codegen` and `--run-tac`; `-O0` gives the plain Code Gen 1 style, where every operation uses a temporary that is stored and loaded again. `-O1` keeps the meaning of `-O0` and makes small improvements while generating code:
 
 - An assignment writes the result of its last operation straight into the variable: `x_1 = a_2 + b_3` instead of `%t1 = a_2 + b_3` followed by `x_1 = %t1`.
 - Additions of two constants are computed while compiling, with the same wraparound and double arithmetic the program would use: `x medalo 2 + 3;` becomes `x_1 = 5`.
 - Integer constants go inside instructions as immediates: `add ax, 1`, `cmp ax, 5` and `mov WORD PTR [rip + citu_var_x_1], 5` instead of loading the number into a register first. A constant on the left of an addition moves to the right.
 - A temporary that is read only by the next instruction stays in its register instead of being stored and loaded again, and gets no data slot. The selector also remembers which value register A (rax or xmm0) still holds and skips loading it again; it forgets this at every label, because code can arrive there from elsewhere.
+
+`examples/codegen2.citu` uses every feature: at `-O0` it gives 33 lines of TAC and 137 lines of assembly, at `-O1` 25 and 61. Compare them with:
+
+```bash
+build/citu.exe examples/codegen2.citu --codegen -O0
+build/citu.exe examples/codegen2.citu --codegen
+build/citu.exe examples/codegen2.citu --run-tac
+```
 
 ## Semantic rules
 

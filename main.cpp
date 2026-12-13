@@ -20,7 +20,7 @@ struct Options {
     const char* source_path = nullptr;
     Mode mode = Mode::Trace;  // No mode option: print the full parser trace.
     bool mode_given = false;
-    int optimization_level = 0;
+    int optimization_level = 1;  // Code Gen 2 by default; -O0 gives plain code.
 };
 
 bool print_usage()
