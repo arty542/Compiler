@@ -40,6 +40,10 @@ bool add_values(const Value& left, const Value& right, Value& result);
    real when no integer type does). */
 Symbol common_type(Symbol left, Symbol right);
 
+/* Keeps an integer inside its type's range the way the machine does: by
+   keeping only the low 8, 16 or 32 bits. Other types are returned unchanged. */
+std::int64_t wrap_integer(std::int64_t value, Symbol type);
+
 /* Whether `source` may be assigned to a variable of integer type `target`. */
 bool value_fits(const Value& source, Symbol target);
 

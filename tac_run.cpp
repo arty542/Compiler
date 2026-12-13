@@ -1,4 +1,5 @@
 #include "tac_run.h"
+#include "types.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -14,20 +15,6 @@ struct RunValue {
     std::int64_t integer = 0;
     double real = 0.0;
 };
-
-/* Keeps an integer inside its type's range the way the machine does: by
-   keeping only the low 8, 16 or 32 bits. */
-std::int64_t wrap(std::int64_t value, Symbol type)
-{
-    switch (type) {
-        case CHAR: return static_cast<std::uint8_t>(value);
-        case INT16: return static_cast<std::int16_t>(static_cast<std::uint16_t>(value));
-        case UINT16: return static_cast<std::uint16_t>(value);
-        case INT32: return static_cast<std::int32_t>(static_cast<std::uint32_t>(value));
-        case UINT32: return static_cast<std::uint32_t>(value);
-        default: return value;
-    }
-}
 
 std::string value_text(const RunValue& value, Symbol type)
 {
@@ -94,7 +81,7 @@ private:
 
     void write(const Operand& operand, RunValue value)
     {
-        value.integer = wrap(value.integer, operand.type);
+        value.integer = wrap_integer(value.integer, operand.type);
         memory_[operand.name] = value;
     }
 

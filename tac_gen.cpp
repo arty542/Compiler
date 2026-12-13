@@ -216,6 +216,20 @@ private:
         return result;
     }
 
+    /* -O1: adds two constants while compiling, with the same arithmetic the
+       program would use when it runs (the same wraparound, the same double
+       addition), so "2 + 3" becomes the constant 5. */
+    static Operand fold_addition(const Operand& left, const Operand& right, Symbol type)
+    {
+        std::string sum;
+        if (type == REAL) {
+            sum = real_text(std::stod(left.name) + std::stod(right.name));
+        } else {
+            sum = std::to_string(wrap_integer(std::stoll(left.name) + std::stoll(right.name), type));
+        }
+        return {OperandKind::Constant, sum, type};
+    }
+
     /* Returns the operand that holds the expression's value. Both sides of an
        addition are first converted to the type semantic analysis chose for it. */
     Operand gen_expression(const Expr& expr)
@@ -230,6 +244,10 @@ private:
         }
         const Operand left = convert(gen_expression(*expr.left), expr.type);
         const Operand right = convert(gen_expression(*expr.right), expr.type);
+        if (options_.optimization_level >= 1 && left.kind == OperandKind::Constant &&
+            right.kind == OperandKind::Constant) {
+            return fold_addition(left, right, expr.type);
+        }
         const Operand result = new_temporary(expr.type);
         emit(TacOp::Add, result, left, right);
         return result;

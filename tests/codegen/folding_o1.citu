@@ -1,0 +1,8 @@
+main() shro
+    real r;
+    uint32 big;
+    int16 s;
+    r medalo 1 + 2.5 + 0.25;
+    big medalo 4000000000 + 295 + (1 + 1);
+    s medalo s + (100 + 23) + 7;
+khatam

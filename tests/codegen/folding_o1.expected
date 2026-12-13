@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 103 steps.
+Semantic analysis passed.
+TAC written to folding_o1.citu.tac
+Assembly written to folding_o1.citu.s
+--- stderr

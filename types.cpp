@@ -106,6 +106,18 @@ bool add_values(const Value& left, const Value& right, Value& result)
     return true;
 }
 
+std::int64_t wrap_integer(std::int64_t value, Symbol type)
+{
+    switch (type) {
+        case CHAR: return static_cast<std::uint8_t>(value);
+        case INT16: return static_cast<std::int16_t>(static_cast<std::uint16_t>(value));
+        case UINT16: return static_cast<std::uint16_t>(value);
+        case INT32: return static_cast<std::int32_t>(static_cast<std::uint32_t>(value));
+        case UINT32: return static_cast<std::uint32_t>(value);
+        default: return value;
+    }
+}
+
 Symbol common_type(Symbol left, Symbol right)
 {
     if (left == REAL || right == REAL) {

@@ -1,0 +1,8 @@
+exit: 0
+--- stdout
+Accepted in 103 steps.
+Semantic analysis passed.
+r_1 : real = 3.75
+big_2 : uint32 = 4000000297
+s_3 : int16 = 130
+--- stderr

@@ -1,0 +1,7 @@
+var r_1 : real
+var big_2 : uint32
+var s_3 : int16
+r_1 = 3.75
+big_2 = 4000000297
+%t1 = s_3 + 123
+s_3 = %t1 + 7
