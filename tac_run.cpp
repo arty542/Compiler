@@ -95,6 +95,7 @@ private:
                 declared_.push_back(instr.dest);
                 break;
             case TacOp::Copy:
+            case TacOp::Convert:  // Widening keeps the value; write() applies the new type.
                 write(instr.dest, read(instr.left));
                 break;
             case TacOp::Add:

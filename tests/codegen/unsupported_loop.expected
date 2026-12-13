@@ -3,4 +3,4 @@ exit: 1
 Accepted in 91 steps.
 Semantic analysis passed.
 --- stderr
-Code generation error at 4:5: this first version supports int16 declarations and updates only.
+Code generation error at 4:5: code generation for jabtak is not supported yet.

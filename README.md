@@ -23,7 +23,7 @@ A test can add options, such as `-O1`, in a `<name>.flags` file next to it. Afte
 
 ## Code Gen 1 starter
 
-The first increment supports straight-line `int16` declarations, updates, variable references, integer literals, parentheses, and addition. Unsupported constructs report a code generation error.
+Code generation supports straight-line programs with `int16`, `int32`, `uint16`, `uint32` and `char` variables, integer literals, parentheses, and addition. Both sides of an addition are first widened to the type chosen by semantic analysis: TAC shows this as `%t1 = (int32) s_2`, and the assembly uses `movsx` for signed and `movzx` for unsigned values. Unsupported constructs report a code generation error.
 
 ```powershell
 .\build\citu.exe examples\codegen.citu --codegen

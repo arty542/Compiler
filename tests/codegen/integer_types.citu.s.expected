@@ -1,0 +1,115 @@
+.intel_syntax noprefix
+.data
+.globl citu_var_c_1
+.balign 1
+citu_var_c_1:
+    .byte 0
+.globl citu_var_s_2
+.balign 2
+citu_var_s_2:
+    .word 0
+.globl citu_var_u_3
+.balign 2
+citu_var_u_3:
+    .word 0
+.globl citu_var_i_4
+.balign 4
+citu_var_i_4:
+    .long 0
+.globl citu_var_w_5
+.balign 4
+citu_var_w_5:
+    .long 0
+.balign 2
+citu_t1:
+    .word 0
+.balign 4
+citu_t2:
+    .long 0
+.balign 4
+citu_t3:
+    .long 0
+.balign 4
+citu_t4:
+    .long 0
+.balign 2
+citu_t5:
+    .word 0
+.balign 2
+citu_t6:
+    .word 0
+.balign 4
+citu_t7:
+    .long 0
+.balign 4
+citu_t8:
+    .long 0
+.balign 4
+citu_t9:
+    .long 0
+.balign 4
+citu_t10:
+    .long 0
+.balign 2
+citu_t11:
+    .word 0
+.balign 2
+citu_t12:
+    .word 0
+.text
+.globl main
+main:
+    mov al, 200
+    mov BYTE PTR [rip + citu_var_c_1], al
+    mov ax, 30000
+    mov WORD PTR [rip + citu_var_s_2], ax
+    mov ax, WORD PTR [rip + citu_var_s_2]
+    mov dx, WORD PTR [rip + citu_var_s_2]
+    add ax, dx
+    mov WORD PTR [rip + citu_t1], ax
+    mov ax, WORD PTR [rip + citu_t1]
+    mov WORD PTR [rip + citu_var_s_2], ax
+    mov ax, 65535
+    mov WORD PTR [rip + citu_var_u_3], ax
+    movsx eax, WORD PTR [rip + citu_var_s_2]
+    mov DWORD PTR [rip + citu_t2], eax
+    movzx eax, WORD PTR [rip + citu_var_u_3]
+    mov DWORD PTR [rip + citu_t3], eax
+    mov eax, DWORD PTR [rip + citu_t2]
+    mov edx, DWORD PTR [rip + citu_t3]
+    add eax, edx
+    mov DWORD PTR [rip + citu_t4], eax
+    mov eax, DWORD PTR [rip + citu_t4]
+    mov DWORD PTR [rip + citu_var_i_4], eax
+    movzx ax, BYTE PTR [rip + citu_var_c_1]
+    mov WORD PTR [rip + citu_t5], ax
+    mov ax, WORD PTR [rip + citu_var_u_3]
+    mov dx, WORD PTR [rip + citu_t5]
+    add ax, dx
+    mov WORD PTR [rip + citu_t6], ax
+    movzx eax, WORD PTR [rip + citu_t6]
+    mov DWORD PTR [rip + citu_t7], eax
+    mov eax, DWORD PTR [rip + citu_t7]
+    mov edx, 4000000000
+    add eax, edx
+    mov DWORD PTR [rip + citu_t8], eax
+    mov eax, DWORD PTR [rip + citu_t8]
+    mov DWORD PTR [rip + citu_var_w_5], eax
+    movzx eax, BYTE PTR [rip + citu_var_c_1]
+    mov DWORD PTR [rip + citu_t9], eax
+    mov eax, DWORD PTR [rip + citu_var_i_4]
+    mov edx, DWORD PTR [rip + citu_t9]
+    add eax, edx
+    mov DWORD PTR [rip + citu_t10], eax
+    mov eax, DWORD PTR [rip + citu_t10]
+    mov DWORD PTR [rip + citu_var_i_4], eax
+    movzx ax, BYTE PTR [rip + citu_var_c_1]
+    mov WORD PTR [rip + citu_t11], ax
+    mov ax, 7
+    mov dx, WORD PTR [rip + citu_t11]
+    add ax, dx
+    mov WORD PTR [rip + citu_t12], ax
+    mov ax, WORD PTR [rip + citu_t12]
+    mov WORD PTR [rip + citu_var_s_2], ax
+    xor eax, eax
+    ret

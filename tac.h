@@ -27,6 +27,7 @@ struct Operand {
 enum class TacOp {
     Declare,  // var dest : type
     Copy,     // dest = left
+    Convert,  // dest = (type) left, widening left to dest's type
     Add,      // dest = left + right
 };
 

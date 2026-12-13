@@ -1,4 +1,4 @@
 main() shro
-    uint16 x;
-    x medalo 1;
+    real x;
+    x medalo 1.5;
 khatam

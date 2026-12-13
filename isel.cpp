@@ -117,6 +117,19 @@ private:
         emit(MOp::Mov, slot, reg(r, slot.size));
     }
 
+    static bool is_signed(Symbol type)
+    {
+        return type == INT16 || type == INT32;
+    }
+
+    /* dest = (wider type) src: movsx keeps the sign, movzx fills with zeros. */
+    void convert(const Operand& dest, const Operand& src)
+    {
+        const int size = size_of(dest.type);
+        emit(is_signed(src.type) ? MOp::Movsx : MOp::Movzx, reg(Reg::A, size), storage(src));
+        store(dest, Reg::A);
+    }
+
     void select(const TacInstr& instr)
     {
         switch (instr.op) {
@@ -126,6 +139,10 @@ private:
             case TacOp::Copy:
                 load(Reg::A, instr.left);
                 store(instr.dest, Reg::A);
+                break;
+            case TacOp::Convert:
+                storage(instr.dest);
+                convert(instr.dest, instr.left);
                 break;
             case TacOp::Add:
                 storage(instr.dest);

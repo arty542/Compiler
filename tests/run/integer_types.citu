@@ -1,0 +1,15 @@
+main() shro
+    char c;
+    int16 s;
+    uint16 u;
+    int32 i;
+    uint32 w;
+    c medalo 200;
+    s medalo 30000;
+    s medalo s + s;
+    u medalo 65535;
+    i medalo s + u;
+    w medalo u + c + 4000000000;
+    i medalo i + c;
+    s medalo 7 + c;
+khatam

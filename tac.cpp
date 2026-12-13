@@ -11,6 +11,9 @@ void print_instruction(const TacInstr& instr, std::ostream& output)
         case TacOp::Copy:
             output << instr.dest.name << " = " << instr.left.name;
             break;
+        case TacOp::Convert:
+            output << instr.dest.name << " = (" << citu_symbol_names[instr.dest.type] << ") " << instr.left.name;
+            break;
         case TacOp::Add:
             output << instr.dest.name << " = " << instr.left.name << " + " << instr.right.name;
             break;

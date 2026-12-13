@@ -6,8 +6,8 @@
 
 namespace {
 
-/* Turns the checked AST into TAC. This version handles int16 declarations
-   and assignments with additions only. */
+/* Turns the checked AST into TAC. This version handles integer and char
+   declarations and assignments with additions. */
 class TacGenerator {
 public:
     TacGenerator(const SymbolTable& symbols, const CodegenOptions& options, TacProgram& tac)
@@ -28,10 +28,10 @@ private:
     std::size_t temporary_ = 0;
     bool ok_ = true;
 
-    void unsupported(const Stmt& stmt)
+    void unsupported(const Stmt& stmt, const char* what)
     {
         std::cerr << "Code generation error at " << stmt.start.line << ':' << stmt.start.column
-                  << ": this first version supports int16 declarations and updates only.\n";
+                  << ": code generation for " << what << " is not supported yet.\n";
         ok_ = false;
     }
 
@@ -65,31 +65,69 @@ private:
 
     void gen_statement(const Stmt& stmt)
     {
-        if (stmt.kind == StmtKind::Declare && stmt.type == INT16) {
-            emit(TacOp::Declare, variable(stmt.declaration));
-        } else if (stmt.kind == StmtKind::Assign) {
-            const Operand value = gen_expression(*stmt.value);
-            emit(TacOp::Copy, variable(stmt.target->declaration), value);
-        } else {
-            unsupported(stmt);
+        switch (stmt.kind) {
+            case StmtKind::Declare:
+                if (stmt.type == REAL) {
+                    unsupported(stmt, "real variables");
+                } else {
+                    emit(TacOp::Declare, variable(stmt.declaration));
+                }
+                break;
+            case StmtKind::Assign:
+                gen_assign(stmt);
+                break;
+            case StmtKind::If: unsupported(stmt, "agar"); break;
+            case StmtKind::While: unsupported(stmt, "jabtak"); break;
+            case StmtKind::Break: unsupported(stmt, "nikal"); break;
         }
     }
 
-    /* Returns the operand that holds the expression's value. */
+    void gen_assign(const Stmt& stmt)
+    {
+        const Operand target = variable(stmt.target->declaration);
+        const Operand value = gen_expression(*stmt.value);
+        if (value.type == target.type || value.kind == OperandKind::Constant) {
+            emit(TacOp::Copy, target, retype(value, target.type));
+        } else {
+            emit(TacOp::Convert, target, value);
+        }
+    }
+
+    /* A constant takes on any type it fits; semantic analysis checked that it fits. */
+    static Operand retype(Operand operand, Symbol type)
+    {
+        operand.type = type;
+        return operand;
+    }
+
+    /* Returns `operand` as a value of `type`, widening it into a new temporary
+       when it is a variable or temporary of a smaller type. */
+    Operand convert(const Operand& operand, Symbol type)
+    {
+        if (operand.type == type || operand.kind == OperandKind::Constant) {
+            return retype(operand, type);
+        }
+        const Operand result = new_temporary(type);
+        emit(TacOp::Convert, result, operand);
+        return result;
+    }
+
+    /* Returns the operand that holds the expression's value. Both sides of an
+       addition are first converted to the type semantic analysis chose for it. */
     Operand gen_expression(const Expr& expr)
     {
         switch (expr.kind) {
             case ExprKind::Number:
                 // Normalize decimal spelling so assembly never reads leading zeros as octal.
-                return {OperandKind::Constant, std::to_string(std::stoull(expr.text)), INT16};
+                return {OperandKind::Constant, std::to_string(std::stoull(expr.text)), expr.type};
             case ExprKind::Var:
                 return variable(expr.declaration);
             case ExprKind::Add:
                 break;
         }
-        const Operand left = gen_expression(*expr.left);
-        const Operand right = gen_expression(*expr.right);
-        const Operand result = new_temporary(INT16);
+        const Operand left = convert(gen_expression(*expr.left), expr.type);
+        const Operand right = convert(gen_expression(*expr.right), expr.type);
+        const Operand result = new_temporary(expr.type);
         emit(TacOp::Add, result, left, right);
         return result;
     }
