@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 196 steps.
+Semantic analysis passed.
+TAC written to codegen2_o2.citu.tac
+Assembly written to codegen2_o2.citu.s
+--- stderr

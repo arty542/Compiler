@@ -64,6 +64,10 @@ Optimizer 1 works inside each basic block (`opt_local.cpp`), where instructions 
 - Common subexpression elimination: when a block computes the same addition (in either order) or the same conversion again and none of its operands changed, the second computation becomes a copy of the first result, so `x = a + b + u; y = b + a + u` gives `y_4 = x_3`.
 - Unused temporaries: an instruction that computes a temporary nobody reads is deleted, and so is a copy of a variable into itself. Temporaries belong to one statement, so a temporary with no reads anywhere is never needed.
 
+Optimizer 2 works across blocks (`opt_global.cpp`):
+
+- Jump clean-up: a condition on two constants is decided while compiling (it becomes `goto` or disappears), a jump to the next line is removed, code after a `goto` that no label leads to is removed, a jump to a label that only jumps again goes straight to the final target, and labels nothing jumps to are removed. Fewer labels mean longer blocks, which gives Optimizer 1 more to work with.
+
 ## Semantic rules
 
 - Declare a variable before using it. A name can be declared once per block.

@@ -22,17 +22,7 @@ main:
     mov WORD PTR [rip + citu_var_b_2], 5
     movsd xmm0, QWORD PTR [rip + citu_r1]
     movsd QWORD PTR [rip + citu_var_r_3], xmm0
-    mov ax, 4
-    cmp ax, 5
-    jge .L1
-    mov ax, WORD PTR [rip + citu_var_b_2]
-    mov dx, WORD PTR [rip + citu_var_a_1]
-    add ax, dx
-    mov WORD PTR [rip + citu_var_b_2], ax
-.L1:
-    mov ax, WORD PTR [rip + citu_var_a_1]
-    mov dx, WORD PTR [rip + citu_var_b_2]
-    add ax, dx
-    mov WORD PTR [rip + citu_var_a_1], ax
+    mov WORD PTR [rip + citu_var_b_2], 9
+    mov WORD PTR [rip + citu_var_a_1], 13
     xor eax, eax
     ret

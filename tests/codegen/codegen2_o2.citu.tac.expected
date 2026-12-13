@@ -1,0 +1,22 @@
+var i_1 : uint16
+var sum_2 : int32
+var evens_3 : int16
+var average_4 : real
+var last_5 : char
+i_1 = 1
+L1:
+%t1 = (int32) i_1
+if %t1 >= 11 goto L2
+%t2 = (int32) i_1
+%t3 = sum_2 + %t2
+sum_2 = %t3 + 5
+if %t2 != 8 goto L3
+goto L2
+L3:
+evens_3 = evens_3 + 1
+last_5 = 65
+i_1 = i_1 + 1
+goto L1
+L2:
+%t8 = (real) sum_2
+average_4 = %t8 + 0.5

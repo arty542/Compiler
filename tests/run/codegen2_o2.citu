@@ -1,0 +1,19 @@
+main() shro
+    uint16 i;
+    int32 sum;
+    int16 evens;
+    real average;
+    char last;
+    i medalo 1;
+    jabtak (i < 11) shro
+        sum medalo sum + i + (2 + 3);
+        agar (i = 4 + 4) shro
+            nikal;
+        magar
+            evens medalo evens + 1;
+        khatam
+        last medalo 65;
+        i medalo i + 1;
+    khatam
+    average medalo sum + 0.5;
+khatam

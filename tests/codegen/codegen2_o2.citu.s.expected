@@ -1,0 +1,63 @@
+.intel_syntax noprefix
+.data
+.globl citu_var_i_1
+.balign 2
+citu_var_i_1:
+    .word 0
+.globl citu_var_sum_2
+.balign 4
+citu_var_sum_2:
+    .long 0
+.globl citu_var_evens_3
+.balign 2
+citu_var_evens_3:
+    .word 0
+.globl citu_var_average_4
+.balign 8
+citu_var_average_4:
+    .double 0
+.globl citu_var_last_5
+.balign 1
+citu_var_last_5:
+    .byte 0
+.balign 4
+citu_t2:
+    .long 0
+.balign 8
+citu_r1:
+    .double 0.5
+.text
+.globl main
+main:
+    mov WORD PTR [rip + citu_var_i_1], 1
+.L1:
+    movzx eax, WORD PTR [rip + citu_var_i_1]
+    cmp eax, 11
+    jge .L2
+    movzx eax, WORD PTR [rip + citu_var_i_1]
+    mov DWORD PTR [rip + citu_t2], eax
+    mov edx, DWORD PTR [rip + citu_var_sum_2]
+    add eax, edx
+    add eax, 5
+    mov DWORD PTR [rip + citu_var_sum_2], eax
+    mov eax, DWORD PTR [rip + citu_t2]
+    cmp eax, 8
+    jne .L3
+    jmp .L2
+.L3:
+    mov ax, WORD PTR [rip + citu_var_evens_3]
+    add ax, 1
+    mov WORD PTR [rip + citu_var_evens_3], ax
+    mov BYTE PTR [rip + citu_var_last_5], 65
+    mov ax, WORD PTR [rip + citu_var_i_1]
+    add ax, 1
+    mov WORD PTR [rip + citu_var_i_1], ax
+    jmp .L1
+.L2:
+    movsxd rax, DWORD PTR [rip + citu_var_sum_2]
+    cvtsi2sd xmm0, rax
+    movsd xmm1, QWORD PTR [rip + citu_r1]
+    addsd xmm0, xmm1
+    movsd QWORD PTR [rip + citu_var_average_4], xmm0
+    xor eax, eax
+    ret

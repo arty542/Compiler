@@ -1,5 +1,6 @@
 #include "optimizer.h"
 
+#include "opt_global.h"
 #include "opt_local.h"
 
 #include <vector>
@@ -16,6 +17,7 @@ const std::vector<Pass>& passes()
         citu_propagate_copies,
         citu_reuse_expressions,
         citu_remove_unused_temporaries,
+        citu_simplify_jumps,  // Optimizer 2
     };
     return list;
 }
