@@ -23,4 +23,9 @@ bool citu_propagate_copies(TacProgram& tac);
    result (common subexpression elimination). */
 bool citu_reuse_expressions(TacProgram& tac);
 
+/* Deletes instructions that compute a temporary nobody reads, and copies of
+   a variable into itself ("x = x"). Temporaries only live inside one
+   statement, so a temporary with no reads anywhere is never needed. */
+bool citu_remove_unused_temporaries(TacProgram& tac);
+
 #endif

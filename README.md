@@ -62,6 +62,7 @@ Optimizer 1 works inside each basic block (`opt_local.cpp`), where instructions 
 - Constant propagation: a variable or temporary known to hold a constant is replaced by that constant, and additions and conversions of constants are computed, so `a_1 = 4; b_2 = a_1 + 1` becomes `a_1 = 4; b_2 = 5`.
 - Copy propagation: after `a_1 = c_3`, later reads of `a_1` in the same block read `c_3` directly, until either of them is written again.
 - Common subexpression elimination: when a block computes the same addition (in either order) or the same conversion again and none of its operands changed, the second computation becomes a copy of the first result, so `x = a + b + u; y = b + a + u` gives `y_4 = x_3`.
+- Unused temporaries: an instruction that computes a temporary nobody reads is deleted, and so is a copy of a variable into itself. Temporaries belong to one statement, so a temporary with no reads anywhere is never needed.
 
 ## Semantic rules
 

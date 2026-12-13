@@ -180,3 +180,26 @@ bool citu_reuse_expressions(TacProgram& tac)
     }
     return changed;
 }
+
+bool citu_remove_unused_temporaries(TacProgram& tac)
+{
+    std::map<std::string, int> reads;
+    for (const TacInstr& instr : tac.code) {
+        for (const Operand* operand : read_operands(instr)) {
+            ++reads[operand->name];
+        }
+    }
+    std::vector<bool> dead(tac.code.size(), false);
+    bool changed = false;
+    for (std::size_t i = 0; i < tac.code.size(); ++i) {
+        const TacInstr& instr = tac.code[i];
+        const bool unused = instr.dest.kind == OperandKind::Temporary && reads[instr.dest.name] == 0;
+        const bool self_copy = instr.op == TacOp::Copy && instr.left.name == instr.dest.name;
+        if (writes_value(instr) && (unused || self_copy)) {
+            dead[i] = true;
+            changed = true;
+        }
+    }
+    remove_marked(tac, dead);
+    return changed;
+}

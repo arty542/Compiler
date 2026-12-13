@@ -15,6 +15,7 @@ const std::vector<Pass>& passes()
         citu_propagate_constants,  // Optimizer 1
         citu_propagate_copies,
         citu_reuse_expressions,
+        citu_remove_unused_temporaries,
     };
     return list;
 }
