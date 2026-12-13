@@ -3,7 +3,7 @@
 Build and run the lexer, parser, semantic analyzer, and code generator as one C++17 executable.
 
 ```powershell
-g++ -std=c++17 lexer.cpp parser.cpp semantic.cpp codegen.cpp -o build/citu.exe
+g++ -std=c++17 main.cpp lexer.cpp parser.cpp semantic.cpp codegen.cpp -o build/citu.exe
 .\build\citu.exe examples\sample.citu
 ```
 
@@ -46,6 +46,6 @@ Each addition produces an explicit temporary such as `%t1`, followed by a copy f
 
 ## Source files
 
-`lexer.cpp` retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `semantic.cpp` walks that tree with an explicit stack and maintains a symbol table. `codegen.cpp` lowers the validated tree to TAC instructions and translates those instructions to assembly. `citu.h` contains the shared structures and stage interfaces.
+`main.cpp` reads the command line and the source file, then runs the stages in order and stops at the first failure. `lexer.cpp` splits the source text into tokens and retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `semantic.cpp` walks that tree with an explicit stack and maintains a symbol table. `codegen.cpp` lowers the validated tree to TAC instructions and translates those instructions to assembly. `citu.h` contains the shared structures and stage interfaces.
 
 The semantic pass performs one tree traversal and uses an ordered map for visible names. With fixed-length names, its worst-case time is O(n log n) and its memory use is O(n). Full parsing traces retain their O(n^2) output cost. Definite-assignment analysis and runtime overflow checking are future work.

@@ -1,6 +1,5 @@
 #include "citu.h"
 
-#include <fstream>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -107,50 +106,9 @@ bool tokenize(std::string_view source, std::vector<Token>& tokens)
     return true;
 }
 
-bool lex_file(const char* path, std::vector<Token>& tokens)
-{
-    std::ifstream input(path, std::ios::binary);
-    if (!input) {
-        std::cerr << "Cannot open " << path << ".\n";
-        return false;
-    }
-
-    std::string source;
-    char chunk[8192];
-    while (input.read(chunk, sizeof chunk) || input.gcount() != 0) {
-        source.append(chunk, static_cast<std::size_t>(input.gcount()));
-    }
-    if (!input.eof() || input.bad()) {
-        std::cerr << "Cannot read " << path << ".\n";
-        return false;
-    }
-    return tokenize(source, tokens);
-}
-
 }  // namespace
 
-int main(int argc, char** argv)
+bool citu_lex(std::string_view source, std::vector<Token>& tokens)
 {
-    const std::string_view mode = argc == 3 ? argv[2] : "";
-    if (argc < 2 || argc > 3 || (argc == 3 && mode != "--check" && mode != "--codegen")) {
-        std::cerr << "Usage: citu <source.citu> [--check|--codegen]\n";
-        return 1;
-    }
-
-    std::vector<Token> tokens;
-    if (!lex_file(argv[1], tokens)) {
-        return 1;
-    }
-    const bool trace = argc == 2;
-    std::vector<ParseNode> tree;
-    if (citu_parse(tokens.data(), tokens.size(), trace, &tree) != 0) {
-        return 1;
-    }
-    if (citu_analyze(tokens.data(), tree, trace) != 0) {
-        return 1;
-    }
-    if (mode == "--codegen") {
-        return citu_generate(tokens.data(), tree, argv[1]);
-    }
-    return 0;
+    return tokenize(source, tokens);
 }

@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 enum Symbol {
@@ -26,6 +27,9 @@ struct ParseNode {
 };
 
 extern const char *const citu_symbol_names[SYMBOLS];
+
+/* Splits source text into tokens. The sequence ends with an END token. */
+bool citu_lex(std::string_view source, std::vector<Token>& tokens);
 
 /* The lexer supplies a sequence of terminal tokens ending with END. */
 int citu_parse(const Token *tokens, std::size_t count, bool trace,
