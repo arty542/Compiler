@@ -1,0 +1,11 @@
+exit: 0
+--- stdout
+Accepted in 112 steps.
+Program
+  Declare int16 a  @2:11
+  Declare int16 b  @3:11
+  Declare int16 c  @4:11
+  Assign a = 007  @5:5
+  Assign b = ((a + 1) + (b + c))  @6:5
+  Assign c = (a + b[(a + 1)])  @7:5
+--- stderr

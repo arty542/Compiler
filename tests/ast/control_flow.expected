@@ -1,0 +1,5 @@
+exit: 1
+--- stdout
+Accepted in 91 steps.
+--- stderr
+Syntax error at 4:5: the AST builder does not support this statement yet.

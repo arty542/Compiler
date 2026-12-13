@@ -1,0 +1,5 @@
+exit: 1
+--- stdout
+Accepted in 7525 steps.
+--- stderr
+Syntax error at 3:511: nesting is deeper than 1000 levels.

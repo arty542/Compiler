@@ -1,0 +1,9 @@
+exit: 0
+--- stdout
+Accepted in 52 steps.
+Program
+  Declare int16 x  @2:11
+  Declare int16 y  @3:11
+  Assign x = (2 + 3)  @4:5
+  Assign y = (x + 1)  @5:5
+--- stderr

@@ -1,3 +1,4 @@
+#include "ast.h"
 #include "citu.h"
 
 #include <fstream>
@@ -17,9 +18,9 @@ bool parse_arguments(int argc, char** argv, Options& options)
 {
     options.mode = argc == 3 ? argv[2] : "";
     const bool known_mode = options.mode.empty() || options.mode == "--check" ||
-                            options.mode == "--codegen";
+                            options.mode == "--codegen" || options.mode == "--ast";
     if (argc < 2 || argc > 3 || !known_mode) {
-        std::cerr << "Usage: citu <source.citu> [--check|--codegen]\n";
+        std::cerr << "Usage: citu <source.citu> [--check|--codegen|--ast]\n";
         return false;
     }
     options.source_path = argv[1];
@@ -45,6 +46,17 @@ bool read_source_file(const char* path, std::string& source)
     return true;
 }
 
+/* Builds the AST and prints it, for the --ast option. */
+int print_ast(const std::vector<Token>& tokens, const std::vector<ParseNode>& tree)
+{
+    Program program;
+    if (!citu_build_ast(tokens.data(), tree, program)) {
+        return 1;
+    }
+    citu_print_ast(program, std::cout);
+    return std::cout ? 0 : 1;
+}
+
 /* Runs each stage in order and stops at the first stage that fails. */
 int run_compiler(const Options& options)
 {
@@ -58,6 +70,9 @@ int run_compiler(const Options& options)
     std::vector<ParseNode> tree;
     if (citu_parse(tokens.data(), tokens.size(), trace, &tree) != 0) {
         return 1;
+    }
+    if (options.mode == "--ast") {
+        return print_ast(tokens, tree);
     }
     if (citu_analyze(tokens.data(), tree, trace) != 0) {
         return 1;

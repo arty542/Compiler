@@ -9,6 +9,7 @@
 #   tests/check/    runs "citu <file> --check"    and compares exit code, stdout, stderr
 #   tests/codegen/  runs "citu <file> --codegen"  and also compares the .tac and .s files
 #   tests/trace/    runs "citu <file>"            (full parser trace and symbol table)
+#   tests/ast/      runs "citu <file> --ast"      and compares the printed AST
 #
 # Expected results live next to each program: <name>.expected, and for codegen
 # tests also <name>.citu.tac.expected and <name>.citu.s.expected.
@@ -94,6 +95,7 @@ run_one() {
     case "$mode" in
         check) flags=(--check) ;;
         codegen) flags=(--codegen) ;;
+        ast) flags=(--ast) ;;
     esac
     (cd "$work" && "$compiler" "$name.citu" "${flags[@]}" > stdout.txt 2> stderr.txt)
     status=$?
@@ -118,7 +120,7 @@ run_one() {
     fi
 }
 
-for mode in check codegen trace; do
+for mode in check codegen trace ast; do
     for source in "$tests_dir/$mode"/*.citu; do
         [ -f "$source" ] && run_one "$mode" "$source"
     done
