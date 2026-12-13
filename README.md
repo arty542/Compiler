@@ -57,6 +57,10 @@ build/citu.exe examples/codegen2.citu --run-tac
 
 `-O2` runs an optimizer on the TAC after it is generated (`optimizer.cpp`), repeating its passes until none of them changes anything. It first splits the TAC into basic blocks (`tac_blocks.cpp`): runs of instructions that always execute from top to bottom, starting at a label or after a jump. Each block's successors are the blocks that can run right after it, which together form the control flow graph. `--blocks` prints them, for example `build/citu.exe examples/sample.citu --blocks -O0`.
 
+Optimizer 1 works inside each basic block (`opt_local.cpp`), where instructions always run in order:
+
+- Constant propagation: a variable or temporary known to hold a constant is replaced by that constant, and additions and conversions of constants are computed, so `a_1 = 4; b_2 = a_1 + 1` becomes `a_1 = 4; b_2 = 5`.
+
 ## Semantic rules
 
 - Declare a variable before using it. A name can be declared once per block.

@@ -1,0 +1,11 @@
+var a_1 : int16
+var b_2 : int16
+var r_3 : real
+a_1 = 4
+b_2 = 5
+%t2 = 5
+r_3 = 5.5
+if 4 >= 5 goto L1
+b_2 = b_2 + a_1
+L1:
+a_1 = a_1 + b_2

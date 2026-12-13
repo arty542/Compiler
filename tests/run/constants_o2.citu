@@ -1,0 +1,10 @@
+main() shro
+ int16 a;
+ int16 b;
+ real r;
+ a medalo 4;
+ b medalo a + 1;
+ r medalo b + 0.5;
+ agar (a < b) shro b medalo b + a; khatam
+ a medalo a + b;
+khatam

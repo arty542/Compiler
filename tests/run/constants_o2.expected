@@ -1,0 +1,8 @@
+exit: 0
+--- stdout
+Accepted in 133 steps.
+Semantic analysis passed.
+a_1 : int16 = 13
+b_2 : int16 = 9
+r_3 : real = 5.5
+--- stderr

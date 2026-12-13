@@ -44,6 +44,10 @@ Symbol common_type(Symbol left, Symbol right);
    keeping only the low 8, 16 or 32 bits. Other types are returned unchanged. */
 std::int64_t wrap_integer(std::int64_t value, Symbol type);
 
+/* The shortest decimal spelling that reads back as exactly the same double,
+   such as "2.5" for 2.5. */
+std::string real_spelling(double value);
+
 /* Whether `source` may be assigned to a variable of integer type `target`. */
 bool value_fits(const Value& source, Symbol target);
 

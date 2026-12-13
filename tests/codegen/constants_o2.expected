@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 133 steps.
+Semantic analysis passed.
+TAC written to constants_o2.citu.tac
+Assembly written to constants_o2.citu.s
+--- stderr

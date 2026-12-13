@@ -1,6 +1,7 @@
 #include "types.h"
 
 #include <cmath>
+#include <cstdio>
 #include <stdexcept>
 
 namespace {
@@ -116,6 +117,18 @@ std::int64_t wrap_integer(std::int64_t value, Symbol type)
         case UINT32: return static_cast<std::uint32_t>(value);
         default: return value;
     }
+}
+
+std::string real_spelling(double value)
+{
+    char text[64];
+    for (int precision = 1; precision <= 17; ++precision) {
+        std::snprintf(text, sizeof text, "%.*g", precision, value);
+        if (std::stod(text) == value) {
+            break;
+        }
+    }
+    return text;
 }
 
 Symbol common_type(Symbol left, Symbol right)

@@ -1,31 +1,17 @@
 #include "tac.h"
 #include "types.h"
 
-#include <cstdio>
 #include <string>
 #include <vector>
 
 namespace {
-
-/* The shortest decimal spelling that reads back as exactly the same double. */
-std::string real_text(double value)
-{
-    char text[64];
-    for (int precision = 1; precision <= 17; ++precision) {
-        std::snprintf(text, sizeof text, "%.*g", precision, value);
-        if (std::stod(text) == value) {
-            break;
-        }
-    }
-    return text;
-}
 
 /* A number's spelling in TAC. Leading zeros are removed so that assembly
    never reads them as octal, for example 007 becomes 7 and 02.50 becomes 2.5. */
 std::string constant_text(const Expr& number)
 {
     if (number.type == REAL) {
-        return real_text(std::stod(number.text));
+        return real_spelling(std::stod(number.text));
     }
     return std::to_string(std::stoull(number.text));
 }
@@ -223,7 +209,7 @@ private:
     {
         std::string sum;
         if (type == REAL) {
-            sum = real_text(std::stod(left.name) + std::stod(right.name));
+            sum = real_spelling(std::stod(left.name) + std::stod(right.name));
         } else {
             sum = std::to_string(wrap_integer(std::stoll(left.name) + std::stoll(right.name), type));
         }

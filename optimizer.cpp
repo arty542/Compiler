@@ -1,5 +1,7 @@
 #include "optimizer.h"
 
+#include "opt_local.h"
+
 #include <vector>
 
 namespace {
@@ -9,7 +11,9 @@ using Pass = bool (*)(TacProgram&);
 
 const std::vector<Pass>& passes()
 {
-    static const std::vector<Pass> list = {};
+    static const std::vector<Pass> list = {
+        citu_propagate_constants,  // Optimizer 1
+    };
     return list;
 }
 
