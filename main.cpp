@@ -3,6 +3,7 @@
 #include "codegen.h"
 #include "semantic.h"
 #include "tac.h"
+#include "tac_blocks.h"
 #include "tac_run.h"
 
 
@@ -14,7 +15,7 @@
 
 namespace {
 
-enum class Mode { Trace, Check, Ast, Codegen, RunTac };
+enum class Mode { Trace, Check, Ast, Codegen, RunTac, Blocks };
 
 struct Options {
     const char* source_path = nullptr;
@@ -25,7 +26,7 @@ struct Options {
 
 bool print_usage()
 {
-    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen|--run-tac] [-O0|-O1]\n";
+    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen|--run-tac|--blocks] [-O0|-O1|-O2]\n";
     return false;
 }
 
@@ -33,7 +34,7 @@ bool print_usage()
    or if a second mode is given. */
 bool apply_option(std::string_view option, Options& options)
 {
-    if (option == "-O0" || option == "-O1") {
+    if (option == "-O0" || option == "-O1" || option == "-O2") {
         options.optimization_level = option[2] - '0';
         return true;
     }
@@ -46,6 +47,8 @@ bool apply_option(std::string_view option, Options& options)
         mode = Mode::Codegen;
     } else if (option == "--run-tac") {
         mode = Mode::RunTac;
+    } else if (option == "--blocks") {
+        mode = Mode::Blocks;
     } else {
         return false;
     }
@@ -151,9 +154,16 @@ int run_compiler(const Options& options)
     if (options.mode == Mode::Codegen) {
         return citu_generate(program, symbols, options.source_path, codegen);
     }
-    if (options.mode == Mode::RunTac) {
+    if (options.mode == Mode::RunTac || options.mode == Mode::Blocks) {
         TacProgram tac;
-        return citu_generate_tac(program, symbols, codegen, tac) ? citu_run_tac(tac, std::cout) : 1;
+        if (!citu_build_tac(program, symbols, codegen, tac)) {
+            return 1;
+        }
+        if (options.mode == Mode::Blocks) {
+            citu_print_blocks(tac, std::cout);
+            return std::cout ? 0 : 1;
+        }
+        return citu_run_tac(tac, std::cout);
     }
     return 0;
 }

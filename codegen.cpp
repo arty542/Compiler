@@ -1,6 +1,7 @@
 #include "codegen.h"
 
 #include "machine.h"
+#include "optimizer.h"
 #include "tac.h"
 
 #include <fstream>
@@ -28,11 +29,23 @@ bool write_text_file(const std::string& path, const std::string& text)
 
 }  // namespace
 
+bool citu_build_tac(const Program& program, const SymbolTable& symbols, const CodegenOptions& options,
+                    TacProgram& tac)
+{
+    if (!citu_generate_tac(program, symbols, options, tac)) {
+        return false;
+    }
+    if (options.optimization_level >= 2) {
+        citu_optimize(tac);
+    }
+    return true;
+}
+
 int citu_generate(const Program& program, const SymbolTable& symbols, const std::string& source_path,
                   const CodegenOptions& options)
 {
     TacProgram tac;
-    if (!citu_generate_tac(program, symbols, options, tac)) {
+    if (!citu_build_tac(program, symbols, options, tac)) {
         return 1;
     }
     std::ostringstream tac_text;

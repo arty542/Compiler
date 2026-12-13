@@ -1,0 +1,33 @@
+#include "optimizer.h"
+
+#include <vector>
+
+namespace {
+
+/* A pass returns true when it changed the program. */
+using Pass = bool (*)(TacProgram&);
+
+const std::vector<Pass>& passes()
+{
+    static const std::vector<Pass> list = {};
+    return list;
+}
+
+/* Enough rounds for every program seen so far; it only stops endless
+   back-and-forth between passes, which should never happen. */
+constexpr int max_rounds = 50;
+
+}  // namespace
+
+void citu_optimize(TacProgram& tac)
+{
+    for (int round = 0; round < max_rounds; ++round) {
+        bool changed = false;
+        for (Pass pass : passes()) {
+            changed |= pass(tac);
+        }
+        if (!changed) {
+            return;
+        }
+    }
+}

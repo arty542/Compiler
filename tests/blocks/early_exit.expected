@@ -1,0 +1,26 @@
+exit: 0
+--- stdout
+Accepted in 91 steps.
+Semantic analysis passed.
+Block B0 -> B1
+    var i_1 : int16
+    i_1 = 0
+Block B1 -> B2 B7
+    L1:
+    if i_1 >= 5 goto L2
+Block B2 -> B3 B5
+    if i_1 != 3 goto L3
+Block B3 -> B7
+    goto L2
+Block B4 -> B6
+    goto L4
+Block B5 -> B6
+    L3:
+    %t1 = i_1 + 1
+    i_1 = %t1
+Block B6 -> B1
+    L4:
+    goto L1
+Block B7 -> (end of program)
+    L2:
+--- stderr

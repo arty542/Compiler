@@ -9,7 +9,7 @@ g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp seman
 
 From Git Bash, `./build.sh` compiles every `.cpp` file in the folder into `build/citu.exe` in one step.
 
-Options may be given in any order: `--check` for a brief result, `--ast` to print the abstract syntax tree (AST), `--codegen` to write TAC and assembly, `--run-tac` to run the generated TAC inside the compiler and print the final value of every variable (variables start at zero), and `-O0` or `-O1` to choose the code generation level. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
+Options may be given in any order: `--check` for a brief result, `--ast` to print the abstract syntax tree (AST), `--codegen` to write TAC and assembly, `--run-tac` to run the generated TAC inside the compiler and print the final value of every variable (variables start at zero), and `-O0`, `-O1` or `-O2` to choose the code generation level, and `--blocks` to print the basic blocks of the TAC. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
 
 ## Tests
 
@@ -52,6 +52,10 @@ build/citu.exe examples/codegen2.citu --codegen -O0
 build/citu.exe examples/codegen2.citu --codegen
 build/citu.exe examples/codegen2.citu --run-tac
 ```
+
+## Optimizer (-O2)
+
+`-O2` runs an optimizer on the TAC after it is generated (`optimizer.cpp`), repeating its passes until none of them changes anything. It first splits the TAC into basic blocks (`tac_blocks.cpp`): runs of instructions that always execute from top to bottom, starting at a label or after a jump. Each block's successors are the blocks that can run right after it, which together form the control flow graph. `--blocks` prints them, for example `build/citu.exe examples/sample.citu --blocks -O0`.
 
 ## Semantic rules
 

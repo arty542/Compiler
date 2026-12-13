@@ -11,6 +11,7 @@
 #   tests/trace/    runs "citu <file>"            (full parser trace and symbol table)
 #   tests/ast/      runs "citu <file> --ast"      and compares the printed AST
 #   tests/run/      runs "citu <file> --run-tac"  and compares the final variable values
+#   tests/blocks/   runs "citu <file> --blocks"   and compares the basic blocks
 #
 # A test may add options in <name>.flags (one line, for example "-O1").
 # Expected results live next to each program: <name>.expected, and for codegen
@@ -99,6 +100,7 @@ run_one() {
         codegen) flags=(--codegen) ;;
         ast) flags=(--ast) ;;
         run) flags=(--run-tac) ;;
+        blocks) flags=(--blocks) ;;
     esac
     if [ -f "${source%.citu}.flags" ]; then
         # Extra options for this test, such as -O1, on one line.
@@ -128,7 +130,7 @@ run_one() {
     fi
 }
 
-for mode in check codegen trace ast run; do
+for mode in check codegen trace ast run blocks; do
     for source in "$tests_dir/$mode"/*.citu; do
         [ -f "$source" ] && run_one "$mode" "$source"
     done
