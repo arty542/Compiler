@@ -23,15 +23,12 @@ citu_t1:
 main:
     movsd xmm0, QWORD PTR [rip + citu_r1]
     movsd QWORD PTR [rip + citu_var_r_1], xmm0
-    mov eax, 4000000297
-    mov DWORD PTR [rip + citu_var_big_2], eax
+    mov DWORD PTR [rip + citu_var_big_2], 4000000297
     mov ax, WORD PTR [rip + citu_var_s_3]
-    mov dx, 123
-    add ax, dx
+    add ax, 123
     mov WORD PTR [rip + citu_t1], ax
     mov ax, WORD PTR [rip + citu_t1]
-    mov dx, 7
-    add ax, dx
+    add ax, 7
     mov WORD PTR [rip + citu_var_s_3], ax
     xor eax, eax
     ret

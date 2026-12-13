@@ -203,17 +203,68 @@ private:
         return Cond::E;
     }
 
+    bool optimizing() const
+    {
+        return options_.optimization_level >= 1;
+    }
+
+    /* -O1: an integer constant can go inside the instruction as an immediate. */
+    bool use_immediate(const Operand& operand) const
+    {
+        return optimizing() && operand.kind == OperandKind::Constant && operand.type != REAL;
+    }
+
     void compare_and_jump(const TacInstr& instr)
     {
         const Symbol type = instr.left.type;
         load(Reg::A, instr.left);
-        load(Reg::D, instr.right);
         if (type == REAL) {
+            load(Reg::D, instr.right);
             emit(MOp::Ucomisd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
         } else {
-            emit(MOp::Cmp, reg(Reg::A, size_of(type)), reg(Reg::D, size_of(type)));
+            emit(MOp::Cmp, reg(Reg::A, size_of(type)), integer_operand(Reg::D, instr.right));
         }
         program_.code.push_back({MOp::Jcc, label(instr.label), {}, condition(instr.relation, type)});
+    }
+
+    /* The right-hand integer operand of add or cmp: an immediate at -O1, or
+       the value loaded into register `r`. */
+    MOperand integer_operand(Reg r, const Operand& operand)
+    {
+        if (use_immediate(operand)) {
+            return source(operand);
+        }
+        load(r, operand);
+        return reg(r, size_of(operand.type));
+    }
+
+    void copy(const Operand& dest, const Operand& src)
+    {
+        if (use_immediate(src)) {
+            emit(MOp::Mov, storage(dest), source(src));  // mov WORD PTR [x], 5
+            return;
+        }
+        load(Reg::A, src);
+        store(dest, Reg::A);
+    }
+
+    void add(const TacInstr& instr)
+    {
+        storage(instr.dest);
+        if (instr.dest.type == REAL) {
+            load(Reg::A, instr.left);
+            load(Reg::D, instr.right);
+            emit(MOp::Addsd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
+            store(instr.dest, Reg::A);
+            return;
+        }
+        // Addition is commutative, so a constant on the left can move to the right.
+        const bool swap = use_immediate(instr.left) && !use_immediate(instr.right);
+        const Operand& left = swap ? instr.right : instr.left;
+        const Operand& right = swap ? instr.left : instr.right;
+        load(Reg::A, left);
+        emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), integer_operand(Reg::D, right));
+        store(instr.dest, Reg::A);
     }
 
     void select(const TacInstr& instr)
@@ -223,23 +274,14 @@ private:
                 storage(instr.dest);
                 break;
             case TacOp::Copy:
-                load(Reg::A, instr.left);
-                store(instr.dest, Reg::A);
+                copy(instr.dest, instr.left);
                 break;
             case TacOp::Convert:
                 storage(instr.dest);
                 convert(instr.dest, instr.left);
                 break;
             case TacOp::Add:
-                storage(instr.dest);
-                load(Reg::A, instr.left);
-                load(Reg::D, instr.right);
-                if (instr.dest.type == REAL) {
-                    emit(MOp::Addsd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
-                } else {
-                    emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), reg(Reg::D, size_of(instr.dest.type)));
-                }
-                store(instr.dest, Reg::A);
+                add(instr);
                 break;
             case TacOp::Label:
                 emit(MOp::Label, label(instr.label));

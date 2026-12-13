@@ -42,6 +42,7 @@ Each variable is named after its declaration, in declaration order, such as `x_1
 
 - An assignment writes the result of its last operation straight into the variable: `x_1 = a_2 + b_3` instead of `%t1 = a_2 + b_3` followed by `x_1 = %t1`.
 - Additions of two constants are computed while compiling, with the same wraparound and double arithmetic the program would use: `x medalo 2 + 3;` becomes `x_1 = 5`.
+- Integer constants go inside instructions as immediates: `add ax, 1`, `cmp ax, 5` and `mov WORD PTR [rip + citu_var_x_1], 5` instead of loading the number into a register first. A constant on the left of an addition moves to the right.
 
 ## Semantic rules
 

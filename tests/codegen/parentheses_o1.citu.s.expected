@@ -21,15 +21,12 @@ citu_t2:
 .text
 .globl main
 main:
-    mov ax, 30000
-    mov WORD PTR [rip + citu_var_a_1], ax
+    mov WORD PTR [rip + citu_var_a_1], 30000
     mov ax, WORD PTR [rip + citu_var_a_1]
-    mov dx, 10
-    add ax, dx
+    add ax, 10
     mov WORD PTR [rip + citu_t1], ax
     mov ax, WORD PTR [rip + citu_var_a_1]
-    mov dx, 7
-    add ax, dx
+    add ax, 7
     mov WORD PTR [rip + citu_t2], ax
     mov ax, WORD PTR [rip + citu_t1]
     mov dx, WORD PTR [rip + citu_t2]

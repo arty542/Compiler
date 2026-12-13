@@ -11,11 +11,9 @@ citu_var_y_2:
 .text
 .globl main
 main:
-    mov ax, 5
-    mov WORD PTR [rip + citu_var_x_1], ax
+    mov WORD PTR [rip + citu_var_x_1], 5
     mov ax, WORD PTR [rip + citu_var_x_1]
-    mov dx, 1
-    add ax, dx
+    add ax, 1
     mov WORD PTR [rip + citu_var_y_2], ax
     xor eax, eax
     ret

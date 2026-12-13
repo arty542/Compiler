@@ -85,22 +85,18 @@ main:
     movsd xmm1, QWORD PTR [rip + citu_r3]
     addsd xmm0, xmm1
     movsd QWORD PTR [rip + citu_var_total_2], xmm0
-    mov ax, 30000
-    mov WORD PTR [rip + citu_var_s_3], ax
+    mov WORD PTR [rip + citu_var_s_3], 30000
     mov ax, WORD PTR [rip + citu_var_s_3]
     mov dx, WORD PTR [rip + citu_var_s_3]
     add ax, dx
     mov WORD PTR [rip + citu_var_s_3], ax
     mov ax, WORD PTR [rip + citu_var_s_3]
-    mov dx, 0
-    add ax, dx
+    add ax, 0
     mov WORD PTR [rip + citu_t4], ax
     movsx eax, WORD PTR [rip + citu_t4]
     mov DWORD PTR [rip + citu_var_i_4], eax
-    mov eax, 4000000000
-    mov DWORD PTR [rip + citu_var_w_5], eax
-    mov al, 255
-    mov BYTE PTR [rip + citu_var_c_6], al
+    mov DWORD PTR [rip + citu_var_w_5], 4000000000
+    mov BYTE PTR [rip + citu_var_c_6], 255
     movsx rax, WORD PTR [rip + citu_var_s_3]
     cvtsi2sd xmm0, rax
     movsd QWORD PTR [rip + citu_t5], xmm0
