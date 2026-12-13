@@ -1,5 +1,12 @@
-exit: 1
+exit: 0
 --- stdout
 Accepted in 91 steps.
+Program
+  Declare int16 i  @2:11
+  Assign i = 0  @3:5
+  While (i < 5)  @4:5
+    If (i = 3)  @5:9
+      Break  @6:13
+    Else
+      Assign i = (i + 1)  @8:13
 --- stderr
-Syntax error at 4:5: the AST builder does not support this statement yet.

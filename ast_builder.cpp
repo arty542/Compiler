@@ -104,9 +104,12 @@ private:
         switch (symbol_of(child(statement, 0))) {
             case T: return build_declare(statement);
             case V: return build_assign(statement);
+            case AGAR: return build_if(statement);
+            case JABTAK: return build_while(statement);
+            case NIKAL: return build_break(statement);
             default: break;
         }
-        fail(pos_of(statement), "the AST builder does not support this statement yet.");
+        fail(pos_of(statement), "unexpected statement in the parse tree.");
         return {};
     }
 
@@ -130,6 +133,54 @@ private:
         stmt.value = build_expression(child(statement, 2)).expr;
         stmt.pos = stmt.target->pos;
         return stmt;
+    }
+
+    /* S -> agar ( C ) shro L O khatam   and   O -> magar L | epsilon */
+    Stmt build_if(std::size_t statement)
+    {
+        Stmt stmt;
+        stmt.kind = StmtKind::If;
+        stmt.pos = pos_of(child(statement, 0));
+        stmt.condition = build_condition(child(statement, 2));
+        stmt.body = build_block(child(statement, 5));
+        const std::size_t otherwise = child(statement, 6);
+        if (!is_empty(otherwise)) {
+            stmt.has_else = true;
+            stmt.else_body = build_block(child(otherwise, 1));
+        }
+        return stmt;
+    }
+
+    /* S -> jabtak ( C ) shro L khatam */
+    Stmt build_while(std::size_t statement)
+    {
+        Stmt stmt;
+        stmt.kind = StmtKind::While;
+        stmt.pos = pos_of(child(statement, 0));
+        stmt.condition = build_condition(child(statement, 2));
+        stmt.body = build_block(child(statement, 5));
+        return stmt;
+    }
+
+    /* S -> nikal ; */
+    Stmt build_break(std::size_t statement)
+    {
+        Stmt stmt;
+        stmt.kind = StmtKind::Break;
+        stmt.pos = pos_of(statement);
+        return stmt;
+    }
+
+    /* C -> E R E   and   R -> < | = */
+    Condition build_condition(std::size_t condition)
+    {
+        const std::size_t relation = child(condition, 1);
+        Condition result;
+        result.op = symbol_of(child(relation, 0)) == LT ? CompareOp::Less : CompareOp::Equal;
+        result.pos = pos_of(relation);
+        result.left = build_expression(child(condition, 0)).expr;
+        result.right = build_expression(child(condition, 2)).expr;
+        return result;
     }
 
     /* E -> F Q   and   Q -> + F Q | epsilon. Each '+' becomes an Add node whose

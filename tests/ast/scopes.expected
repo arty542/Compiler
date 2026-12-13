@@ -1,0 +1,17 @@
+exit: 0
+--- stdout
+Accepted in 125 steps.
+Program
+  Declare int16 x  @2:11
+  Assign x = 1  @3:5
+  While (x < 3)  @4:5
+    Declare int32 x  @5:15
+    Assign x = 70000  @6:9
+    Break  @7:9
+  If (x = 1)  @9:5
+    Declare char c  @10:14
+    Assign c = 65  @11:9
+  Else
+    Declare uint16 c  @13:16
+    Assign c = 65535  @14:9
+--- stderr
