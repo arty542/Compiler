@@ -16,6 +16,9 @@
 #include <string>
 #include <vector>
 
+/* Marks a variable use or declaration that is not linked to a symbol table entry. */
+constexpr std::size_t no_declaration = static_cast<std::size_t>(-1);
+
 struct SourcePos {
     std::size_t line = 0;
     std::size_t column = 0;
@@ -31,6 +34,9 @@ struct Expr {
     std::unique_ptr<Expr> left;   // Add: the left operand.
     std::unique_ptr<Expr> right;  // Add: the right operand.
     std::unique_ptr<Expr> index;  // Var: the expression inside [ ], if any.
+
+    // Filled in by the semantic analyzer:
+    std::size_t declaration = no_declaration;  // Var: the symbol table entry it refers to.
 };
 
 enum class CompareOp { Less, Equal };
@@ -50,6 +56,7 @@ struct Stmt {
 
     Symbol type = SYMBOLS;            // Declare: the declared type, such as INT16.
     std::string name;                 // Declare: the declared name.
+    std::size_t declaration = no_declaration;  // Declare: its symbol table entry (semantic).
 
     std::unique_ptr<Expr> target;     // Assign: the variable that receives the value.
     std::unique_ptr<Expr> value;      // Assign: the expression after medalo.
