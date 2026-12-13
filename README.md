@@ -32,7 +32,7 @@ gcc examples\codegen.citu.s -o build/generated.exe
 
 Generation runs after successful syntax and semantic checks. It writes `<source>.tac` and `<source>.s`. The assembly targets x86-64 GNU assembler syntax, using Intel instruction notation, and was verified with the installed MinGW GCC toolchain.
 
-Each addition produces an explicit temporary such as `%t1`, followed by a copy for the update. Constant expressions retain their arithmetic instructions. The assembly uses 16-bit loads, additions, and stores. Variable and temporary storage starts at zero, and runtime overflow follows the low 16 bits of the result. The generated `main` returns zero.
+Each variable is named after its declaration, in declaration order, such as `x_1` and `y_2`, so variables with the same name in different blocks get separate storage. Each addition produces an explicit temporary such as `%t1`, followed by a copy for the update. Constant expressions retain their arithmetic instructions. The assembly uses 16-bit loads, additions, and stores. Variable and temporary storage starts at zero, and runtime overflow follows the low 16 bits of the result. The generated `main` returns zero.
 
 ## Semantic rules
 

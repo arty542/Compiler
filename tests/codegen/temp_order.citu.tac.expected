@@ -1,8 +1,8 @@
-var a : int16
-var b : int16
-var c : int16
-var y : int16
-%t1 = a + 1
-%t2 = b + c
+var a_1 : int16
+var b_2 : int16
+var c_3 : int16
+var y_4 : int16
+%t1 = a_1 + 1
+%t2 = b_2 + c_3
 %t3 = %t1 + %t2
-y = %t3
+y_4 = %t3

@@ -1,12 +1,12 @@
 .intel_syntax noprefix
 .data
-.globl citu_var_x
+.globl citu_var_x_1
 .balign 2
-citu_var_x:
+citu_var_x_1:
     .word 0
-.globl citu_var_y
+.globl citu_var_y_2
 .balign 2
-citu_var_y:
+citu_var_y_2:
     .word 0
 .balign 2
 citu_t1:
@@ -22,12 +22,12 @@ main:
     add ax, dx
     mov WORD PTR [rip + citu_t1], ax
     mov ax, WORD PTR [rip + citu_t1]
-    mov WORD PTR [rip + citu_var_x], ax
-    mov ax, WORD PTR [rip + citu_var_x]
+    mov WORD PTR [rip + citu_var_x_1], ax
+    mov ax, WORD PTR [rip + citu_var_x_1]
     mov dx, 1
     add ax, dx
     mov WORD PTR [rip + citu_t2], ax
     mov ax, WORD PTR [rip + citu_t2]
-    mov WORD PTR [rip + citu_var_y], ax
+    mov WORD PTR [rip + citu_var_y_2], ax
     xor eax, eax
     ret

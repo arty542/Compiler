@@ -1,16 +1,16 @@
 .intel_syntax noprefix
 .data
-.globl citu_var_a
+.globl citu_var_a_1
 .balign 2
-citu_var_a:
+citu_var_a_1:
     .word 0
-.globl citu_var_b
+.globl citu_var_b_2
 .balign 2
-citu_var_b:
+citu_var_b_2:
     .word 0
-.globl citu_var_c
+.globl citu_var_c_3
 .balign 2
-citu_var_c:
+citu_var_c_3:
     .word 0
 .balign 2
 citu_t1:
@@ -25,12 +25,12 @@ citu_t3:
 .globl main
 main:
     mov ax, 30000
-    mov WORD PTR [rip + citu_var_a], ax
-    mov ax, WORD PTR [rip + citu_var_a]
+    mov WORD PTR [rip + citu_var_a_1], ax
+    mov ax, WORD PTR [rip + citu_var_a_1]
     mov dx, 10
     add ax, dx
     mov WORD PTR [rip + citu_t1], ax
-    mov ax, WORD PTR [rip + citu_var_a]
+    mov ax, WORD PTR [rip + citu_var_a_1]
     mov dx, 7
     add ax, dx
     mov WORD PTR [rip + citu_t2], ax
@@ -39,8 +39,8 @@ main:
     add ax, dx
     mov WORD PTR [rip + citu_t3], ax
     mov ax, WORD PTR [rip + citu_t3]
-    mov WORD PTR [rip + citu_var_b], ax
-    mov ax, WORD PTR [rip + citu_var_b]
-    mov WORD PTR [rip + citu_var_c], ax
+    mov WORD PTR [rip + citu_var_b_2], ax
+    mov ax, WORD PTR [rip + citu_var_b_2]
+    mov WORD PTR [rip + citu_var_c_3], ax
     xor eax, eax
     ret

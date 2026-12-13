@@ -1,6 +1,6 @@
-var x : int16
-var y : int16
+var x_1 : int16
+var y_2 : int16
 %t1 = 2 + 3
-x = %t1
-%t2 = x + 1
-y = %t2
+x_1 = %t1
+%t2 = x_1 + 1
+y_2 = %t2

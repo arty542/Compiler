@@ -14,12 +14,18 @@ struct Instruction {
     std::string target;
     std::string left;
     std::string right;
+    Symbol type = SYMBOLS;  // Declare: the variable's type.
 };
 
 /* Turns the checked AST into a list of TAC instructions. This first version
    handles int16 declarations and assignments with additions only. */
 class TacGenerator {
 public:
+    explicit TacGenerator(const SymbolTable& symbols)
+        : symbols_(symbols)
+    {
+    }
+
     bool run(const Program& program)
     {
         gen_block(program.body);
@@ -32,6 +38,7 @@ public:
     }
 
 private:
+    const SymbolTable& symbols_;
     std::vector<Instruction> instructions_;
     std::size_t temporary_ = 0;
     bool ok_ = true;
@@ -41,6 +48,14 @@ private:
         std::cerr << "Code generation error at " << stmt.start.line << ':' << stmt.start.column
                   << ": this first version supports int16 declarations and updates only.\n";
         ok_ = false;
+    }
+
+    /* The TAC name of a declared variable: its source name and its declaration
+       number, such as x_1. Two variables named x in different blocks therefore
+       never share storage. */
+    std::string variable_name(std::size_t declaration) const
+    {
+        return symbols_.variables[declaration].name + "_" + std::to_string(declaration + 1);
     }
 
     void gen_block(const std::vector<Stmt>& body)
@@ -56,10 +71,10 @@ private:
     void gen_statement(const Stmt& stmt)
     {
         if (stmt.kind == StmtKind::Declare && stmt.type == INT16) {
-            instructions_.push_back({Operation::Declare, stmt.name, {}, {}});
+            instructions_.push_back({Operation::Declare, variable_name(stmt.declaration), {}, {}, stmt.type});
         } else if (stmt.kind == StmtKind::Assign) {
             const std::string value = gen_expression(*stmt.value);
-            instructions_.push_back({Operation::Copy, stmt.target->text, value, {}});
+            instructions_.push_back({Operation::Copy, variable_name(stmt.target->declaration), value, {}});
         } else {
             unsupported(stmt);
         }
@@ -74,7 +89,7 @@ private:
                 // Normalize decimal spelling so assembly never reads leading zeros as octal.
                 return std::to_string(std::stoull(expr.text));
             case ExprKind::Var:
-                return expr.text;
+                return variable_name(expr.declaration);
             case ExprKind::Add:
                 break;
         }
@@ -109,7 +124,7 @@ void write_tac(std::ostream& output, const std::vector<Instruction>& instruction
 {
     for (const Instruction& instruction : instructions) {
         if (instruction.operation == Operation::Declare) {
-            output << "var " << instruction.target << " : int16\n";
+            output << "var " << instruction.target << " : " << citu_symbol_names[instruction.type] << '\n';
         } else {
             output << instruction.target << " = " << instruction.left;
             if (instruction.operation == Operation::Add) {
@@ -167,9 +182,9 @@ bool write_text_file(const std::string& path, const std::string& text)
 
 }  // namespace
 
-int citu_generate(const Program& program, const SymbolTable&, const std::string& source_path)
+int citu_generate(const Program& program, const SymbolTable& symbols, const std::string& source_path)
 {
-    TacGenerator generator;
+    TacGenerator generator(symbols);
     if (!generator.run(program)) {
         return 1;
     }
