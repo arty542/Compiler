@@ -2,7 +2,6 @@
 #include "types.h"
 
 #include <cstdio>
-#include <iostream>
 #include <string>
 #include <vector>
 
@@ -31,8 +30,7 @@ std::string constant_text(const Expr& number)
     return std::to_string(std::stoull(number.text));
 }
 
-/* Turns the checked AST into TAC. This version handles declarations of every
-   type and assignments with additions. */
+/* Turns the checked AST into TAC: every statement and every type of Citu. */
 class TacGenerator {
 public:
     TacGenerator(const SymbolTable& symbols, const CodegenOptions& options, TacProgram& tac)
@@ -43,7 +41,7 @@ public:
     bool run(const Program& program)
     {
         gen_block(program.body);
-        return ok_;
+        return true;
     }
 
 private:
@@ -52,14 +50,7 @@ private:
     TacProgram& tac_;
     std::size_t temporary_ = 0;
     std::size_t label_ = 0;
-    bool ok_ = true;
-
-    void unsupported(const Stmt& stmt, const char* what)
-    {
-        std::cerr << "Code generation error at " << stmt.start.line << ':' << stmt.start.column
-                  << ": code generation for " << what << " is not supported yet.\n";
-        ok_ = false;
-    }
+    std::vector<std::string> loop_ends_;  // End label of each enclosing loop, innermost last.
 
     void emit(TacOp op, const Operand& dest, const Operand& left = {}, const Operand& right = {})
     {
@@ -108,9 +99,6 @@ private:
     void gen_block(const std::vector<Stmt>& body)
     {
         for (const Stmt& stmt : body) {
-            if (!ok_) {
-                return;
-            }
             gen_statement(stmt);
         }
     }
@@ -126,7 +114,7 @@ private:
                 break;
             case StmtKind::If: gen_if(stmt); break;
             case StmtKind::While: gen_while(stmt); break;
-            case StmtKind::Break: unsupported(stmt, "nikal"); break;
+            case StmtKind::Break: emit_goto(loop_ends_.back()); break;  // Semantic analysis checked a loop exists.
         }
     }
 
@@ -152,14 +140,17 @@ private:
         emit_label(end);
     }
 
-    /* jabtak (c) shro A khatam  ->  top: if not c goto end; A; goto top; end: */
+    /* jabtak (c) shro A khatam  ->  top: if not c goto end; A; goto top; end:
+       nikal inside A becomes "goto end" of the innermost loop. */
     void gen_while(const Stmt& stmt)
     {
         const std::string top = new_label();
         const std::string end = new_label();
         emit_label(top);
         gen_jump_unless(stmt.condition, end);
+        loop_ends_.push_back(end);
         gen_block(stmt.body);
+        loop_ends_.pop_back();
         emit_goto(top);
         emit_label(end);
     }

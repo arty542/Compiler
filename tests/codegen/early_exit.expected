@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+Accepted in 91 steps.
+Semantic analysis passed.
+TAC written to early_exit.citu.tac
+Assembly written to early_exit.citu.s
+--- stderr

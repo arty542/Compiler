@@ -1,6 +1,0 @@
-exit: 1
---- stdout
-Accepted in 91 steps.
-Semantic analysis passed.
---- stderr
-Code generation error at 6:13: code generation for nikal is not supported yet.

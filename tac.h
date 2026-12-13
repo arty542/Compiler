@@ -49,8 +49,8 @@ struct TacProgram {
     std::vector<TacInstr> code;
 };
 
-/* Builds TAC for a checked program. Returns false after reporting a
-   construct the code generator does not support yet. */
+/* Builds TAC for a checked program. Returns true; the result is kept as a
+   bool so that later limits can be reported as errors. */
 bool citu_generate_tac(const Program& program, const SymbolTable& symbols, const CodegenOptions& options,
                        TacProgram& tac);
 

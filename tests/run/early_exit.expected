@@ -1,0 +1,6 @@
+exit: 0
+--- stdout
+Accepted in 91 steps.
+Semantic analysis passed.
+i_1 : int16 = 3
+--- stderr
