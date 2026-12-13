@@ -1,6 +1,0 @@
-exit: 1
---- stdout
-Accepted in 25 steps.
-Semantic analysis passed.
---- stderr
-Code generation error at 2:5: code generation for real variables is not supported yet.

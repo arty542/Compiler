@@ -1,5 +1,6 @@
 #include "machine.h"
 
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -75,6 +76,7 @@ private:
     const CodegenOptions& options_;
     MachineProgram program_;
     std::set<std::string> allocated_;
+    std::map<std::string, std::string> real_constants_;  // Spelling -> data label.
 
     void emit(MOp op, const MOperand& dst = {}, const MOperand& src = {})
     {
@@ -97,24 +99,54 @@ private:
         return memory(name, size);
     }
 
+    /* A real number written in the program lives in a data slot, such as citu_r1,
+       because x86-64 has no instruction that loads a double immediate. */
+    MOperand real_constant(const std::string& spelling)
+    {
+        auto entry = real_constants_.find(spelling);
+        if (entry == real_constants_.end()) {
+            const std::string name = "citu_r" + std::to_string(real_constants_.size() + 1);
+            entry = real_constants_.emplace(spelling, name).first;
+            DataItem item;
+            item.name = name;
+            item.size = 8;
+            item.real = true;
+            item.initial = spelling;
+            program_.data.push_back(item);
+        }
+        return memory(entry->second, 8);
+    }
+
     /* The operand as an immediate number or as memory. */
     MOperand source(const Operand& operand)
     {
+        if (operand.kind == OperandKind::Constant && operand.type == REAL) {
+            return real_constant(operand.name);
+        }
         if (operand.kind == OperandKind::Constant) {
             return immediate(std::stoll(operand.name), size_of(operand.type));
         }
         return storage(operand);
     }
 
+    /* Loads into A or D for integers; for reals A means xmm0 and D means xmm1. */
     void load(Reg r, const Operand& operand)
     {
-        emit(MOp::Mov, reg(r, size_of(operand.type)), source(operand));
+        if (operand.type == REAL) {
+            emit(MOp::Movsd, reg(r == Reg::A ? Reg::Xmm0 : Reg::Xmm1, 8), source(operand));
+        } else {
+            emit(MOp::Mov, reg(r, size_of(operand.type)), source(operand));
+        }
     }
 
     void store(const Operand& operand, Reg r)
     {
         const MOperand slot = storage(operand);
-        emit(MOp::Mov, slot, reg(r, slot.size));
+        if (operand.type == REAL) {
+            emit(MOp::Movsd, slot, reg(r == Reg::A ? Reg::Xmm0 : Reg::Xmm1, 8));
+        } else {
+            emit(MOp::Mov, slot, reg(r, slot.size));
+        }
     }
 
     static bool is_signed(Symbol type)
@@ -122,11 +154,30 @@ private:
         return type == INT16 || type == INT32;
     }
 
-    /* dest = (wider type) src: movsx keeps the sign, movzx fills with zeros. */
+    /* Widens an integer into A at `size` bytes: movsx keeps the sign, movzx
+       fills with zeros. A 32-bit mov also clears the upper half of rax. */
+    void widen(const Operand& src, int size)
+    {
+        const MOperand from = storage(src);
+        if (from.size == 4 && !is_signed(src.type)) {
+            emit(MOp::Mov, reg(Reg::A, 4), from);
+        } else {
+            // Zero-extending into eax is enough for 64 bits; signed values need all of rax.
+            const bool sign = is_signed(src.type);
+            emit(sign ? MOp::Movsx : MOp::Movzx, reg(Reg::A, !sign && size == 8 ? 4 : size), from);
+        }
+    }
+
+    /* dest = (wider type) src. A real is made from the 64-bit integer in rax. */
     void convert(const Operand& dest, const Operand& src)
     {
-        const int size = size_of(dest.type);
-        emit(is_signed(src.type) ? MOp::Movsx : MOp::Movzx, reg(Reg::A, size), storage(src));
+        if (dest.type != REAL) {
+            widen(src, size_of(dest.type));
+            store(dest, Reg::A);
+            return;
+        }
+        widen(src, 8);
+        emit(MOp::Cvtsi2sd, reg(Reg::Xmm0, 8), reg(Reg::A, 8));
         store(dest, Reg::A);
     }
 
@@ -148,7 +199,11 @@ private:
                 storage(instr.dest);
                 load(Reg::A, instr.left);
                 load(Reg::D, instr.right);
-                emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), reg(Reg::D, size_of(instr.dest.type)));
+                if (instr.dest.type == REAL) {
+                    emit(MOp::Addsd, reg(Reg::Xmm0, 8), reg(Reg::Xmm1, 8));
+                } else {
+                    emit(MOp::Add, reg(Reg::A, size_of(instr.dest.type)), reg(Reg::D, size_of(instr.dest.type)));
+                }
                 store(instr.dest, Reg::A);
                 break;
         }

@@ -1,0 +1,29 @@
+var base_1 : real
+var total_2 : real
+var s_3 : int16
+var i_4 : int32
+var w_5 : uint32
+var c_6 : char
+base_1 = 2.5
+%t1 = base_1 + 1.5
+%t2 = %t1 + 3
+total_2 = %t2
+s_3 = 30000
+%t3 = s_3 + s_3
+s_3 = %t3
+%t4 = s_3 + 0
+i_4 = (int32) %t4
+w_5 = 4000000000
+c_6 = 255
+%t5 = (real) s_3
+%t6 = total_2 + %t5
+%t7 = (real) i_4
+%t8 = %t6 + %t7
+%t9 = (real) w_5
+%t10 = %t8 + %t9
+%t11 = (real) c_6
+%t12 = %t10 + %t11
+%t13 = %t12 + 0.125
+%t14 = %t13 + 7.5
+total_2 = %t14
+base_1 = (real) s_3

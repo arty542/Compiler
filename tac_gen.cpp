@@ -1,13 +1,37 @@
 #include "tac.h"
 
+#include <cstdio>
 #include <iostream>
 #include <string>
 #include <vector>
 
 namespace {
 
-/* Turns the checked AST into TAC. This version handles integer and char
-   declarations and assignments with additions. */
+/* The shortest decimal spelling that reads back as exactly the same double. */
+std::string real_text(double value)
+{
+    char text[64];
+    for (int precision = 1; precision <= 17; ++precision) {
+        std::snprintf(text, sizeof text, "%.*g", precision, value);
+        if (std::stod(text) == value) {
+            break;
+        }
+    }
+    return text;
+}
+
+/* A number's spelling in TAC. Leading zeros are removed so that assembly
+   never reads them as octal, for example 007 becomes 7 and 02.50 becomes 2.5. */
+std::string constant_text(const Expr& number)
+{
+    if (number.type == REAL) {
+        return real_text(std::stod(number.text));
+    }
+    return std::to_string(std::stoull(number.text));
+}
+
+/* Turns the checked AST into TAC. This version handles declarations of every
+   type and assignments with additions. */
 class TacGenerator {
 public:
     TacGenerator(const SymbolTable& symbols, const CodegenOptions& options, TacProgram& tac)
@@ -67,11 +91,7 @@ private:
     {
         switch (stmt.kind) {
             case StmtKind::Declare:
-                if (stmt.type == REAL) {
-                    unsupported(stmt, "real variables");
-                } else {
-                    emit(TacOp::Declare, variable(stmt.declaration));
-                }
+                emit(TacOp::Declare, variable(stmt.declaration));
                 break;
             case StmtKind::Assign:
                 gen_assign(stmt);
@@ -118,8 +138,7 @@ private:
     {
         switch (expr.kind) {
             case ExprKind::Number:
-                // Normalize decimal spelling so assembly never reads leading zeros as octal.
-                return {OperandKind::Constant, std::to_string(std::stoull(expr.text)), expr.type};
+                return {OperandKind::Constant, constant_text(expr), expr.type};
             case ExprKind::Var:
                 return variable(expr.declaration);
             case ExprKind::Add:

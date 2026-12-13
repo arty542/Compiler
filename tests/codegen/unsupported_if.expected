@@ -1,0 +1,6 @@
+exit: 1
+--- stdout
+Accepted in 47 steps.
+Semantic analysis passed.
+--- stderr
+Code generation error at 3:5: code generation for agar is not supported yet.

@@ -1,0 +1,17 @@
+main() shro
+    real base;
+    real total;
+    int16 s;
+    int32 i;
+    uint32 w;
+    char c;
+    base medalo 2.5;
+    total medalo (base + 1.5) + 3;
+    s medalo 30000;
+    s medalo s + s;
+    i medalo s + 0;
+    w medalo 4000000000;
+    c medalo 255;
+    total medalo total + s + i + w + c + 0.125 + 007.50;
+    base medalo s;
+khatam

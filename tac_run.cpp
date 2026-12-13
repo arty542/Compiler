@@ -95,13 +95,24 @@ private:
                 declared_.push_back(instr.dest);
                 break;
             case TacOp::Copy:
-            case TacOp::Convert:  // Widening keeps the value; write() applies the new type.
                 write(instr.dest, read(instr.left));
+                break;
+            case TacOp::Convert:
+                write(instr.dest, convert(read(instr.left), instr.dest.type));
                 break;
             case TacOp::Add:
                 write(instr.dest, add(read(instr.left), read(instr.right), instr.dest.type));
                 break;
         }
+    }
+
+    /* Widening keeps the value; an integer becomes a real with the same value. */
+    static RunValue convert(RunValue value, Symbol type)
+    {
+        if (type == REAL) {
+            value.real = static_cast<double>(value.integer);
+        }
+        return value;
     }
 
     static RunValue add(const RunValue& left, const RunValue& right, Symbol type)
