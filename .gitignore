@@ -8,5 +8,8 @@ build/*
 *.citu.tac
 *.citu.s
 
+# Runtime source written next to an executable while linking
+*.runtime.c
+
 # Test runner scratch output
 tests/out/

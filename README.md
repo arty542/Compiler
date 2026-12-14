@@ -58,7 +58,23 @@ Compiling and linking can also be separate steps. `-c` compiles a program into a
 .\build\citu.exe --link examples\codegen2.citu.o -o build\codegen2.exe
 ```
 
-gcc must be on the `PATH`; another gcc command can be chosen with the environment variable `CITU_GCC`.
+gcc must be on the `PATH`; another gcc command can be chosen with the environment variable `CITU_GCC`. This was checked on Windows with MinGW gcc: `examples\codegen2.citu` built with `-o` prints
+
+```text
+i_1 : uint16 = 8
+sum_2 : int32 = 76
+evens_3 : int16 = 7
+average_4 : real = 76.5
+last_5 : char = 65
+```
+
+The full path from a Citu program to a running executable is:
+
+```text
+program.citu -> lexer -> parser -> AST -> semantic analysis -> TAC (-O1 Code Gen 2, -O2 optimizer)
+  -> x86-64 assembly (program.citu.s) -> gcc: object file (program.citu.o)
+  -> gcc: link with the runtime and the C library -> program.exe
+```
 
 ## Code Gen 2 (-O1)
 
