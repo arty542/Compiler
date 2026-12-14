@@ -1,0 +1,8 @@
+exit: 0
+--- stdout
+limit_1 : int16 = 5
+i_2 : int16 = 3
+total_3 : int32 = 18
+again_4 : int32 = 24
+copy_5 : uint16 = 3
+--- stderr

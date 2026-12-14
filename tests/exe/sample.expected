@@ -1,0 +1,4 @@
+exit: 0
+--- stdout
+i_1 : int16 = 3
+--- stderr

@@ -12,6 +12,8 @@
 #   tests/ast/      runs "citu <file> --ast"      and compares the printed AST
 #   tests/run/      runs "citu <file> --run-tac"  and compares the final variable values
 #   tests/blocks/   runs "citu <file> --blocks"   and compares the basic blocks
+#   tests/exe/      runs "citu <file> -o program.exe", then runs the program
+#                   and compares what it prints (needs gcc on the PATH)
 #
 # A test may add options in <name>.flags (one line, for example "-O1").
 # Expected results live next to each program: <name>.expected, and for codegen
@@ -101,6 +103,7 @@ run_one() {
         ast) flags=(--ast) ;;
         run) flags=(--run-tac) ;;
         blocks) flags=(--blocks) ;;
+        exe) flags=(-o program.exe) ;;
     esac
     if [ -f "${source%.citu}.flags" ]; then
         # Extra options for this test, such as -O1, on one line.
@@ -109,6 +112,11 @@ run_one() {
     fi
     (cd "$work" && "$compiler" "$name.citu" "${flags[@]}" > stdout.txt 2> stderr.txt)
     status=$?
+    if [ "$mode" = "exe" ] && [ "$status" -eq 0 ]; then
+        # Compare what the program prints, not the compiler's own messages.
+        (cd "$work" && ./program.exe > stdout.txt 2> stderr.txt)
+        status=$?
+    fi
     describe_run "$status" "$work/stdout.txt" "$work/stderr.txt" > "$work/result.txt"
 
     local dir
@@ -130,7 +138,7 @@ run_one() {
     fi
 }
 
-for mode in check codegen trace ast run blocks; do
+for mode in check codegen trace ast run blocks exe; do
     for source in "$tests_dir/$mode"/*.citu; do
         [ -f "$source" ] && run_one "$mode" "$source"
     done

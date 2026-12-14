@@ -1,0 +1,9 @@
+exit: 0
+--- stdout
+base_1 : real = -5536
+total_2 : real = 3999989197.625
+s_3 : int16 = -5536
+i_4 : int32 = -5536
+w_5 : uint32 = 4000000000
+c_6 : char = 255
+--- stderr

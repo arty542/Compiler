@@ -7,13 +7,19 @@ g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp seman
 .\build\citu.exe examples\sample.citu
 ```
 
-From Git Bash, `./build.sh` compiles every `.cpp` file in the folder into `build/citu.exe` in one step.
+To compile every `.cpp` file in one step, run `./build.sh` from Git Bash, or this from PowerShell:
+
+```powershell
+g++ -std=c++17 -O2 (Get-ChildItem *.cpp).Name -o build\citu.exe
+```
+
+In PowerShell, programs in a folder are run with `.\` in front, such as `.\build\citu.exe`.
 
 Options may be given in any order: `--check` for a brief result, `--ast` to print the abstract syntax tree (AST), `--codegen` to write TAC and assembly, `--run-tac` to run the generated TAC inside the compiler and print the final value of every variable (variables start at zero), and `-O0`, `-O1` or `-O2` to choose the code generation level, `--blocks` to print the basic blocks of the TAC, and `-o program.exe` to build an executable. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
 
 ## Tests
 
-The `tests` folder holds small Citu programs and their expected results. `tests/check` runs each program with `--check`, `tests/codegen` runs it with `--codegen` and also compares the `.tac` and `.s` files, and `tests/trace` compares the full parser trace and symbol table, `tests/ast` compares the printed AST, and `tests/run` compares the final variable values printed by `--run-tac`. Run every test from Git Bash after building:
+The `tests` folder holds small Citu programs and their expected results. `tests/check` runs each program with `--check`, `tests/codegen` runs it with `--codegen` and also compares the `.tac` and `.s` files, and `tests/trace` compares the full parser trace and symbol table, `tests/ast` compares the printed AST, `tests/run` compares the final variable values printed by `--run-tac`, `tests/blocks` compares the basic blocks, and `tests/exe` builds each program with `-o`, runs it and compares what it prints (this needs gcc). Run every test from Git Bash after building:
 
 ```bash
 tests/run_tests.sh build/citu.exe

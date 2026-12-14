@@ -1,0 +1,5 @@
+exit: 0
+--- stdout
+base_1 : real = 2.5
+total_2 : real = 7
+--- stderr

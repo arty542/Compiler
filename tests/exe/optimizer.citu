@@ -1,0 +1,22 @@
+main() shro
+    int16 limit;
+    int16 i;
+    int32 total;
+    int32 again;
+    uint16 copy;
+    limit medalo 4;
+    limit medalo limit + 1;
+    copy medalo 3;
+    agar (2 < 1) shro
+        total medalo 999;
+    khatam
+    jabtak (i < limit) shro
+        total medalo total + i + copy;
+        again medalo i + copy + total;
+        agar (i = 3) shro
+            nikal;
+        magar
+            i medalo i + 1;
+        khatam
+    khatam
+khatam

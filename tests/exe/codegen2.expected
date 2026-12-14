@@ -1,0 +1,8 @@
+exit: 0
+--- stdout
+i_1 : uint16 = 8
+sum_2 : int32 = 76
+evens_3 : int16 = 7
+average_4 : real = 76.5
+last_5 : char = 65
+--- stderr
