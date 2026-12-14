@@ -333,7 +333,8 @@ private:
     {
         switch (instr.op) {
             case TacOp::Declare:
-                storage(instr.dest);
+                program_.variables.push_back(
+                    {instr.dest.name, citu_symbol_names[instr.dest.type], storage(instr.dest).symbol});
                 break;
             case TacOp::Copy:
                 copy(instr.dest, instr.left);

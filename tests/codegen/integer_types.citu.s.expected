@@ -56,9 +56,53 @@ citu_t11:
 .balign 2
 citu_t12:
     .word 0
+.balign 8
+.globl citu_variables
+citu_variables:
+    .quad citu_name_1
+    .quad citu_type_char
+    .quad citu_var_c_1
+    .quad citu_name_2
+    .quad citu_type_int16
+    .quad citu_var_s_2
+    .quad citu_name_3
+    .quad citu_type_uint16
+    .quad citu_var_u_3
+    .quad citu_name_4
+    .quad citu_type_int32
+    .quad citu_var_i_4
+    .quad citu_name_5
+    .quad citu_type_uint32
+    .quad citu_var_w_5
+.balign 4
+.globl citu_variable_count
+citu_variable_count:
+    .long 5
+citu_name_1:
+    .asciz "c_1"
+citu_name_2:
+    .asciz "s_2"
+citu_name_3:
+    .asciz "u_3"
+citu_name_4:
+    .asciz "i_4"
+citu_name_5:
+    .asciz "w_5"
+citu_type_int16:
+    .asciz "int16"
+citu_type_int32:
+    .asciz "int32"
+citu_type_uint16:
+    .asciz "uint16"
+citu_type_uint32:
+    .asciz "uint32"
+citu_type_real:
+    .asciz "real"
+citu_type_char:
+    .asciz "char"
 .text
-.globl main
-main:
+.globl citu_main
+citu_main:
     mov al, 200
     mov BYTE PTR [rip + citu_var_c_1], al
     mov ax, 30000

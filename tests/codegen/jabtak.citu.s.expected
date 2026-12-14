@@ -20,9 +20,38 @@ citu_t3:
 .balign 2
 citu_t4:
     .word 0
+.balign 8
+.globl citu_variables
+citu_variables:
+    .quad citu_name_1
+    .quad citu_type_uint16
+    .quad citu_var_i_1
+    .quad citu_name_2
+    .quad citu_type_int32
+    .quad citu_var_sum_2
+.balign 4
+.globl citu_variable_count
+citu_variable_count:
+    .long 2
+citu_name_1:
+    .asciz "i_1"
+citu_name_2:
+    .asciz "sum_2"
+citu_type_int16:
+    .asciz "int16"
+citu_type_int32:
+    .asciz "int32"
+citu_type_uint16:
+    .asciz "uint16"
+citu_type_uint32:
+    .asciz "uint32"
+citu_type_real:
+    .asciz "real"
+citu_type_char:
+    .asciz "char"
 .text
-.globl main
-main:
+.globl citu_main
+citu_main:
     mov ax, 1
     mov WORD PTR [rip + citu_var_i_1], ax
     mov eax, 0

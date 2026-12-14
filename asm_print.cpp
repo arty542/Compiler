@@ -100,6 +100,27 @@ void print_data(const DataItem& item, std::ostream& output)
            << item.name << ":\n    " << data_directive(item) << ' ' << item.initial << '\n';
 }
 
+/* The table the runtime reads after citu_main returns:
+     citu_variables:      one entry per variable: name, type name, address
+     citu_variable_count: the number of entries                              */
+void print_variable_table(const MachineProgram& program, std::ostream& output)
+{
+    output << ".balign 8\n.globl citu_variables\ncitu_variables:\n";
+    for (std::size_t i = 0; i < program.variables.size(); ++i) {
+        const VariableEntry& variable = program.variables[i];
+        output << "    .quad citu_name_" << i + 1 << "\n    .quad citu_type_" << variable.type
+               << "\n    .quad " << variable.storage << '\n';
+    }
+    output << ".balign 4\n.globl citu_variable_count\ncitu_variable_count:\n    .long "
+           << program.variables.size() << '\n';
+    for (std::size_t i = 0; i < program.variables.size(); ++i) {
+        output << "citu_name_" << i + 1 << ":\n    .asciz \"" << program.variables[i].name << "\"\n";
+    }
+    for (int type = INT16; type <= CHAR; ++type) {
+        output << "citu_type_" << citu_symbol_names[type] << ":\n    .asciz \"" << citu_symbol_names[type] << "\"\n";
+    }
+}
+
 }  // namespace
 
 void citu_print_assembly(const MachineProgram& program, std::ostream& output)
@@ -108,7 +129,8 @@ void citu_print_assembly(const MachineProgram& program, std::ostream& output)
     for (const DataItem& item : program.data) {
         print_data(item, output);
     }
-    output << ".text\n.globl main\nmain:\n";
+    print_variable_table(program, output);
+    output << ".text\n.globl citu_main\ncitu_main:\n";
     for (const MachineInstr& instr : program.code) {
         print_instruction(instr, output);
     }

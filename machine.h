@@ -53,9 +53,18 @@ struct DataItem {
     std::string initial = "0";
 };
 
+/* One declared variable, listed in the citu_variables table so the runtime
+   can print its final value. */
+struct VariableEntry {
+    std::string name;     // TAC name, such as x_1.
+    std::string type;     // Citu type name, such as int16.
+    std::string storage;  // Data label, such as citu_var_x_1.
+};
+
 struct MachineProgram {
     std::vector<DataItem> data;
-    std::vector<MachineInstr> code;  // The body of main, ending with ret.
+    std::vector<VariableEntry> variables;
+    std::vector<MachineInstr> code;  // The body of citu_main, ending with ret.
 };
 
 MachineProgram citu_select_instructions(const TacProgram& tac, const CodegenOptions& options);

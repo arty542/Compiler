@@ -3,13 +3,13 @@
 Build and run the lexer, parser, semantic analyzer, and code generator as one C++17 executable.
 
 ```powershell
-g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp semantic.cpp types.cpp tac.cpp tac_gen.cpp tac_run.cpp isel.cpp asm_print.cpp codegen.cpp -o build/citu.exe
+g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp semantic.cpp types.cpp tac.cpp tac_gen.cpp tac_run.cpp isel.cpp asm_print.cpp tac_blocks.cpp optimizer.cpp opt_common.cpp opt_local.cpp opt_global.cpp runtime.cpp linker.cpp codegen.cpp -o build/citu.exe
 .\build\citu.exe examples\sample.citu
 ```
 
 From Git Bash, `./build.sh` compiles every `.cpp` file in the folder into `build/citu.exe` in one step.
 
-Options may be given in any order: `--check` for a brief result, `--ast` to print the abstract syntax tree (AST), `--codegen` to write TAC and assembly, `--run-tac` to run the generated TAC inside the compiler and print the final value of every variable (variables start at zero), and `-O0`, `-O1` or `-O2` to choose the code generation level, and `--blocks` to print the basic blocks of the TAC. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
+Options may be given in any order: `--check` for a brief result, `--ast` to print the abstract syntax tree (AST), `--codegen` to write TAC and assembly, `--run-tac` to run the generated TAC inside the compiler and print the final value of every variable (variables start at zero), and `-O0`, `-O1` or `-O2` to choose the code generation level, `--blocks` to print the basic blocks of the TAC, and `-o program.exe` to build an executable. The default output also includes the parsing trace and symbol table. The process returns a nonzero exit code if any stage fails.
 
 ## Tests
 
@@ -28,13 +28,24 @@ Code generation supports the whole language: `jabtak` loops with `nikal`, `agar`
 ```powershell
 .\build\citu.exe examples\codegen.citu --codegen
 Get-Content examples\codegen.citu.tac
-gcc examples\codegen.citu.s -o build/generated.exe
+.\build\citu.exe examples\codegen.citu -o build\generated.exe
 .\build\generated.exe
 ```
 
 Generation runs after successful syntax and semantic checks. It writes `<source>.tac` and `<source>.s`. The assembly targets x86-64 GNU assembler syntax, using Intel instruction notation, and was verified with the installed MinGW GCC toolchain.
 
-Each variable is named after its declaration, in declaration order, such as `x_1` and `y_2`, so variables with the same name in different blocks get separate storage. At `-O0` each addition produces an explicit temporary such as `%t1`, followed by a copy for the update, and constant expressions keep their add instructions. Loads, stores and data slots use the size of each type (1, 2, 4 or 8 bytes). Variable and temporary storage starts at zero, and integer overflow keeps the low 8, 16 or 32 bits of the result's type. The generated `main` returns zero.
+Each variable is named after its declaration, in declaration order, such as `x_1` and `y_2`, so variables with the same name in different blocks get separate storage. At `-O0` each addition produces an explicit temporary such as `%t1`, followed by a copy for the update, and constant expressions keep their add instructions. Loads, stores and data slots use the size of each type (1, 2, 4 or 8 bytes). Variable and temporary storage starts at zero, and integer overflow keeps the low 8, 16 or 32 bits of the result's type. The generated code is a function named `citu_main`, and the assembly also contains a table, `citu_variables`, with the name, type and address of every declared variable.
+
+## Executables
+
+`-o program.exe` compiles the program and turns it into an executable. gcc does the assembling and linking: it links the generated `.s` file with the Citu runtime (`runtime.cpp`, a short C program stored inside the compiler) and the C library. The runtime provides `main`, calls `citu_main`, and then prints the final value of every variable from the `citu_variables` table, in the same form as `--run-tac`:
+
+```powershell
+.\build\citu.exe examples\codegen2.citu -o build\codegen2.exe
+.\build\codegen2.exe
+```
+
+gcc must be on the `PATH`; another gcc command can be chosen with the environment variable `CITU_GCC`.
 
 ## Code Gen 2 (-O1)
 

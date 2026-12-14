@@ -8,9 +8,38 @@ citu_var_x_1:
 .balign 2
 citu_var_y_2:
     .word 0
+.balign 8
+.globl citu_variables
+citu_variables:
+    .quad citu_name_1
+    .quad citu_type_int16
+    .quad citu_var_x_1
+    .quad citu_name_2
+    .quad citu_type_int16
+    .quad citu_var_y_2
+.balign 4
+.globl citu_variable_count
+citu_variable_count:
+    .long 2
+citu_name_1:
+    .asciz "x_1"
+citu_name_2:
+    .asciz "y_2"
+citu_type_int16:
+    .asciz "int16"
+citu_type_int32:
+    .asciz "int32"
+citu_type_uint16:
+    .asciz "uint16"
+citu_type_uint32:
+    .asciz "uint32"
+citu_type_real:
+    .asciz "real"
+citu_type_char:
+    .asciz "char"
 .text
-.globl main
-main:
+.globl citu_main
+citu_main:
     mov WORD PTR [rip + citu_var_x_1], 5
     mov ax, WORD PTR [rip + citu_var_x_1]
     add ax, 1
