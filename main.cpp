@@ -16,19 +16,22 @@
 
 namespace {
 
-enum class Mode { Trace, Check, Ast, Codegen, RunTac, Blocks, Executable };
+enum class Mode { Trace, Check, Ast, Codegen, RunTac, Blocks, Executable, Object, Link };
 
 struct Options {
     const char* source_path = nullptr;
     Mode mode = Mode::Trace;  // No mode option: print the full parser trace.
     bool mode_given = false;
-    int optimization_level = 1;
-    std::string output_path;  // -o: the executable to create.  // Code Gen 2 by default; -O0 gives plain code.
+    int optimization_level = 1;  // Code Gen 2 by default; -O0 gives plain code.
+    std::string output_path;     // -o: the executable to create.
+    std::vector<std::string> link_inputs;  // File names: one source, or the objects for --link.
 };
 
 bool print_usage()
 {
-    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen|--run-tac|--blocks|-o program.exe] [-O0|-O1|-O2]\n";
+    std::cerr << "Usage: citu <source.citu> [--check|--ast|--codegen|--run-tac|--blocks|-c|-o program.exe]"
+                 " [-O0|-O1|-O2]\n"
+                 "       citu --link <object.o>... -o program.exe\n";
     return false;
 }
 
@@ -51,6 +54,10 @@ bool apply_option(std::string_view option, Options& options)
         mode = Mode::RunTac;
     } else if (option == "--blocks") {
         mode = Mode::Blocks;
+    } else if (option == "-c") {
+        mode = Mode::Object;
+    } else if (option == "--link") {
+        mode = Mode::Link;
     } else {
         return false;
     }
@@ -62,29 +69,44 @@ bool apply_option(std::string_view option, Options& options)
     return true;
 }
 
-/* Reads the source file name and the options, in any order. */
+/* -o names the executable. Without another mode it means: compile, then link. */
+bool finish_options(Options& options)
+{
+    if (options.mode == Mode::Link) {
+        return !options.link_inputs.empty() && !options.output_path.empty();
+    }
+    if (options.link_inputs.size() != 1) {
+        return false;
+    }
+    options.source_path = options.link_inputs[0].c_str();
+    if (!options.output_path.empty() && options.mode_given) {
+        return false;
+    }
+    if (!options.output_path.empty()) {
+        options.mode = Mode::Executable;
+    }
+    return true;
+}
+
+/* Reads the file names and the options, in any order. */
 bool parse_arguments(int argc, char** argv, Options& options)
 {
     for (int i = 1; i < argc; ++i) {
         const std::string_view argument = argv[i];
         if (argument == "-o") {
-            if (i + 1 >= argc || options.mode_given) {
+            if (i + 1 >= argc) {
                 return print_usage();
             }
             options.output_path = argv[++i];
-            options.mode = Mode::Executable;
-            options.mode_given = true;
         } else if (!argument.empty() && argument[0] == '-') {
             if (!apply_option(argument, options)) {
                 return print_usage();
             }
-        } else if (options.source_path == nullptr) {
-            options.source_path = argv[i];
         } else {
-            return print_usage();
+            options.link_inputs.push_back(argv[i]);
         }
     }
-    return options.source_path != nullptr || print_usage();
+    return finish_options(options) || print_usage();
 }
 
 bool read_source_file(const char* path, std::string& source)
@@ -139,6 +161,9 @@ bool analyze_program(const std::vector<Token>& tokens, const std::vector<ParseNo
 /* Runs each stage in order and stops at the first stage that fails. */
 int run_compiler(const Options& options)
 {
+    if (options.mode == Mode::Link) {
+        return citu_link_executable(options.link_inputs, options.output_path);
+    }
     std::string source;
     std::vector<Token> tokens;
     if (!read_source_file(options.source_path, source) || !citu_lex(source, tokens)) {
@@ -163,11 +188,15 @@ int run_compiler(const Options& options)
     if (options.mode == Mode::Codegen) {
         return citu_generate(program, symbols, options.source_path, codegen);
     }
-    if (options.mode == Mode::Executable) {
+    if (options.mode == Mode::Executable || options.mode == Mode::Object) {
         if (citu_generate(program, symbols, options.source_path, codegen) != 0) {
             return 1;
         }
-        return citu_link_executable(std::string(options.source_path) + ".s", options.output_path);
+        const std::string assembly = std::string(options.source_path) + ".s";
+        if (options.mode == Mode::Object) {
+            return citu_assemble_object(assembly, std::string(options.source_path) + ".o");
+        }
+        return citu_link_executable({assembly}, options.output_path);
     }
     if (options.mode == Mode::RunTac || options.mode == Mode::Blocks) {
         TacProgram tac;

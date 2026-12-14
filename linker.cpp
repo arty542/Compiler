@@ -33,20 +33,42 @@ bool write_runtime(const std::string& path)
     return true;
 }
 
+/* Runs a command and reports it if it fails. */
+bool run(const std::string& command, const char* what)
+{
+    if (std::system(command.c_str()) != 0) {
+        std::cerr << what << " failed: " << command << '\n';
+        return false;
+    }
+    return true;
+}
+
 }  // namespace
 
-int citu_link_executable(const std::string& input, const std::string& output)
+int citu_assemble_object(const std::string& assembly, const std::string& object)
+{
+    const std::string command = gcc_command() + " -c -o " + quoted(object) + " " + quoted(assembly);
+    if (!run(command, "Assembling")) {
+        return 1;
+    }
+    std::cout << "Object file written to " << object << '\n';
+    return std::cout ? 0 : 1;
+}
+
+int citu_link_executable(const std::vector<std::string>& inputs, const std::string& output)
 {
     const std::string runtime = output + ".runtime.c";
     if (!write_runtime(runtime)) {
         return 1;
     }
-    const std::string command =
-        gcc_command() + " -o " + quoted(output) + " " + quoted(input) + " " + quoted(runtime);
-    const int status = std::system(command.c_str());
+    std::string command = gcc_command() + " -o " + quoted(output);
+    for (const std::string& input : inputs) {
+        command += " " + quoted(input);
+    }
+    command += " " + quoted(runtime);
+    const bool linked = run(command, "Linking");
     std::remove(runtime.c_str());
-    if (status != 0) {
-        std::cerr << "Linking failed: " << command << '\n';
+    if (!linked) {
         return 1;
     }
     std::cout << "Executable written to " << output << '\n';

@@ -45,6 +45,13 @@ Each variable is named after its declaration, in declaration order, such as `x_1
 .\build\codegen2.exe
 ```
 
+Compiling and linking can also be separate steps. `-c` compiles a program into an object file, `<source>.o`: one compiled part, holding `citu_main` and the variables but no `main`. `--link` joins object files with the runtime into an executable, connecting every name one part uses with the part that defines it:
+
+```powershell
+.\build\citu.exe examples\codegen2.citu -c
+.\build\citu.exe --link examples\codegen2.citu.o -o build\codegen2.exe
+```
+
 gcc must be on the `PATH`; another gcc command can be chosen with the environment variable `CITU_GCC`.
 
 ## Code Gen 2 (-O1)
