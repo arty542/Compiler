@@ -3,15 +3,11 @@
 Build and run the lexer, parser, semantic analyzer, and code generator as one C++17 executable.
 
 ```powershell
-g++ -std=c++17 main.cpp lexer.cpp parser.cpp ast_builder.cpp ast_print.cpp semantic.cpp types.cpp tac.cpp tac_gen.cpp tac_run.cpp isel.cpp asm_print.cpp tac_blocks.cpp optimizer.cpp opt_common.cpp opt_local.cpp opt_global.cpp runtime.cpp linker.cpp codegen.cpp -o build/citu.exe
+g++ -std=c++17 -O2 -I src (Get-ChildItem src -Recurse -Filter *.cpp).FullName -o build\citu.exe
 .\build\citu.exe examples\sample.citu
 ```
 
-To compile every `.cpp` file in one step, run `./build.sh` from Git Bash, or this from PowerShell:
-
-```powershell
-g++ -std=c++17 -O2 (Get-ChildItem *.cpp).Name -o build\citu.exe
-```
+The first line compiles every `.cpp` file under `src/` into `build\citu.exe`. From Git Bash, `./build.sh` does the same.
 
 In PowerShell, programs in a folder are run with `.\` in front, such as `.\build\citu.exe`.
 
@@ -134,6 +130,20 @@ build/citu.exe examples/optimizer.citu --run-tac -O2
 - The current grammar declares scalar variables. Indexing a declared scalar produces a semantic error. Comparisons accept numeric operands.
 
 ## Source files
+
+The source code is in `src/`, one folder per stage, with `main.cpp` at the top running the stages in order. `#include` lines are written from `src/` (for example `#include "common/citu.h"`), so the build passes `-I src`.
+
+| Folder | Files | Stage |
+| --- | --- | --- |
+| `src/` | `main.cpp` | driver: options, runs every stage |
+| `src/common/` | `citu.h`, `types.h`, `types.cpp` | shared by several stages: tokens, grammar symbols, parse tree nodes, type rules |
+| `src/lexer/` | `lexer.cpp` | Phase 2: lexer |
+| `src/parser/` | `parser.cpp` | Phase 2: LL(1) parser |
+| `src/ast/` | `ast.h`, `ast_builder.cpp`, `ast_print.cpp` | abstract syntax tree, used by the later stages |
+| `src/semantic/` | `semantic.h`, `semantic.cpp` | Phase 3: semantic analyzer |
+| `src/codegen/` | `codegen.*`, `tac.*`, `tac_gen.cpp`, `tac_run.*`, `machine.h`, `isel.cpp`, `asm_print.cpp` | Phase 4: TAC, `--run-tac`, instruction selection, assembly |
+| `src/optimizer/` | `optimizer.*`, `tac_blocks.*`, `opt_common.*`, `opt_local.*`, `opt_global.*` | Phase 5: Optimizer 1 and 2 |
+| `src/linker/` | `linker.*`, `runtime.*` | Phase 6: executables through gcc |
 
 `main.cpp` reads the command line and the source file, then runs the stages in order and stops at the first failure. `lexer.cpp` splits the source text into tokens and retains token spellings and source positions. `parser.cpp` builds the existing conflict-free LL(1) table and a parse tree. `ast_builder.cpp` turns the parse tree into an AST that keeps only the meaning of the program (declarations, assignments, additions, agar/magar, jabtak and nikal); it is the only file besides the parser that depends on the order of children in each grammar rule, and it refuses nesting deeper than 1000 levels. `ast.h` defines the AST and `ast_print.cpp` prints it for `--ast`. `semantic.cpp` checks the AST: each block opens a scope in a `ScopeStack`, every variable use is linked to its declaration, and the expression types are recorded in the AST; it returns the symbol table. `types.cpp` holds the type rules it uses. Code generation has three parts: `tac_gen.cpp` turns the checked AST into three-address code (TAC; temporaries are numbered from left to right), `tac.h`/`tac.cpp` define and print TAC, `isel.cpp` chooses x86-64 instructions for each TAC instruction and stores them as data (`machine.h`: `MachineInstr`, `DataItem`), and `asm_print.cpp` prints that list as GNU assembly. Keeping the instructions as data lets a later stage encode the same list into machine-code bytes. `codegen.cpp` runs them in order and writes the `.tac` and `.s` files. `tac_run.cpp` is a small TAC interpreter used by `--run-tac`, so results can be checked without assembling, and so optimized and unoptimized code can be compared. `citu.h` contains the tokens, grammar symbols and parse tree shared by the lexer, parser and AST builder. After the AST builder, no stage reads the parse tree.
 
